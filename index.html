@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>St. Mary's Rattlers Men's Basketball &amp; Ayden Clarke — 2026-27 Season Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            rattler: {
+              blue: '#004C97',
+              navy: '#002D5A',
+              deep: '#001E3D',
+              gold: '#F2C75C',
+              goldDark: '#D4A024',
+              goldLight: '#FEF9E7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #F4F7FA; color: #0F172A; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tab-btn[aria-selected="true"] {
+      background-color: #004C97;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 76, 151, 0.25);
+    }
+    .tab-btn[aria-selected="false"] {
+      color: #334155;
+      background-color: transparent;
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      background-color: #E2E8F0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hero Header -->
+  <header class="bg-gradient-to-br from-rattler-deep via-rattler-navy to-rattler-blue text-white border-b-4 border-rattler-gold shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="flex items-start sm:items-center gap-4">
+          <!-- Custom Rattlers Crest SVG -->
+          <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-rattler-gold/15 border-2 border-rattler-gold flex items-center justify-center shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="24" stroke="#F2C75C" stroke-width="3" fill="#002D5A"/>
+              <path d="M12 24 C24 28, 40 28, 52 24" stroke="#F2C75C" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M12 40 C24 36, 40 36, 52 40" stroke="#F2C75C" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M32 8 V56" stroke="#F2C75C" stroke-width="2.2"/>
+              <path d="M21 12 C26 24, 26 40, 21 52" stroke="#F2C75C" stroke-width="2" fill="none"/>
+              <path d="M43 12 C38 24, 38 40, 43 52" stroke="#F2C75C" stroke-width="2" fill="none"/>
+              <text x="32" y="37" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800" font-family="Inter, sans-serif">StMU</text>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-rattler-gold text-rattler-deep">
+                NCAA D-II • Lone Star Conference
+              </span>
+              <span class="text-xs sm:text-sm text-blue-100 font-medium">San Antonio, TX • Bill Greehey Arena</span>
+            </div>
+            <h1 class="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              St. Mary's Rattlers Men's Basketball
+            </h1>
+            <p class="text-sm text-blue-100 mt-0.5">
+              2026–27 Season Tracker &amp; <span class="text-rattler-gold font-semibold">Ayden Clarke (#32)</span> Individual Stat Log • Head Coach: Bubba Meyer
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Record Summary Pills & Action Buttons -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3">
+          <div id="header-record-pills" class="flex flex-wrap gap-2"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-open-quick-log" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-rattler-gold text-rattler-deep hover:bg-yellow-300 transition shadow-sm cursor-pointer">
+              <span>+ Log / Update Game</span>
+            </button>
+            <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer">
+              <span>Export JSON</span>
+            </button>
+            <button id="btn-reset-data" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-red-500/80 text-white border border-white/20 transition cursor-pointer">
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Game Banner -->
+      <div id="next-game-banner" class="mt-5 rounded-xl bg-white/10 border border-rattler-gold/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"></div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm" aria-label="Tracker Sections">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <button type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer" data-tab="overview" aria-selected="true">
+        Overview &amp; Trends
+      </button>
+      <button type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer" data-tab="schedule" aria-selected="false">
+        Schedule &amp; Results
+      </button>
+      <button type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer" data-tab="clarke" aria-selected="false">
+        Ayden Clarke (#32)
+      </button>
+      <button type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer" data-tab="analytics" aria-selected="false">
+        Team Analytics &amp; Splits
+      </button>
+      <button type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer" data-tab="lab" aria-selected="false">
+        Accounting &amp; Analytics Lab
+      </button>
+      <button type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer" data-tab="links" aria-selected="false">
+        Official Links &amp; Notes
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TAB 1: OVERVIEW & TRENDS -->
+    <section id="tab-overview" class="space-y-6">
+      <!-- Team KPI Row -->
+      <div id="team-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4"></div>
+
+      <!-- Ayden Clarke Spotlight + Team Scoring Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Clarke Spotlight Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-rattler-navy px-5 py-4 border-b-2 border-rattler-gold flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-rattler-gold">Player Watch</span>
+              <h2 class="text-lg font-extrabold text-white">Ayden Clarke #32</h2>
+              <p class="text-xs text-blue-100">G • 6'3" 175 lbs • So. (RS) • Katy, TX</p>
+            </div>
+            <div class="w-11 h-11 rounded-full bg-rattler-gold text-rattler-deep font-extrabold text-lg flex items-center justify-center shadow">
+              32
+            </div>
+          </div>
+          <div id="overview-clarke-stats" class="p-5 flex-1 flex flex-col justify-between gap-4"></div>
+        </div>
+
+        <!-- Team Scoring Chart -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Team Scoring vs. Opponents (Completed Games)</h2>
+              <p class="text-xs text-slate-500">Points scored by St. Mary's (Rattler Blue) vs. Opponent (Gold/Slate)</p>
+            </div>
+            <span id="chart-team-record-label" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rattler-goldLight text-rattler-navy border border-rattler-gold/50 self-start"></span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="teamScoringChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clarke Per-Game Chart & Recent Games -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Ayden Clarke — Minutes &amp; Production by Game</h2>
+            <p class="text-xs text-slate-500">Tracks minutes played, points, rebounds, and assists across completed games</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="clarkeTrendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Recent Results &amp; Next Up</h2>
+              <p class="text-xs text-slate-500">Latest completed games and upcoming slate</p>
+            </div>
+            <button id="btn-view-full-schedule" type="button" class="text-xs font-bold text-rattler-blue hover:underline cursor-pointer">
+              Full Schedule →
+            </button>
+          </div>
+          <div id="overview-recent-games" class="space-y-2.5 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCHEDULE & RESULTS -->
+    <section id="tab-schedule" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex flex-wrap gap-1.5" id="schedule-filter-pills">
+            <button type="button" data-filter="all" class="sched-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-rattler-blue text-white cursor-pointer">All (28)</button>
+            <button type="button" data-filter="completed" class="sched-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Completed</button>
+            <button type="button" data-filter="upcoming" class="sched-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Upcoming</button>
+            <button type="button" data-filter="home" class="sched-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Home</button>
+            <button type="button" data-filter="away" class="sched-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Away</button>
+            <button type="button" data-filter="lsc" class="sched-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">LSC Only</button>
+          </div>
+          <div class="relative w-full md:w-64">
+            <input id="schedule-search" type="text" placeholder="Search opponent or city..." class="w-full pl-3 pr-8 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rattler-blue focus:border-rattler-blue" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-rattler-navy text-white">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Date</th>
+                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Opponent</th>
+                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider hidden md:table-cell">Venue / Location</th>
+                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Type</th>
+                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Result / Time</th>
+                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider hidden sm:table-cell">Clarke</th>
+                <th class="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider">Action</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AYDEN CLARKE (#32) -->
+    <section id="tab-clarke" class="hidden space-y-6">
+      <!-- Bio Banner -->
+      <div class="bg-gradient-to-r from-rattler-navy to-rattler-blue rounded-2xl p-6 text-white border-b-4 border-rattler-gold shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-rattler-gold text-rattler-deep font-black text-2xl flex items-center justify-center shadow-md shrink-0">
+              #32
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold">Ayden Clarke</h2>
+              <p class="text-sm text-blue-100 mt-0.5">
+                Guard • Sophomore (Redshirt) • 6'3" / 175 lbs • Katy, TX (Seven Lakes HS)
+              </p>
+              <p class="text-xs text-rattler-gold font-semibold mt-1">
+                Major: Accounting &amp; Data Analytics • 2025–26: Sat out freshman year (Redshirt)
+              </p>
+            </div>
+          </div>
+          <a href="https://rattlerathletics.com/sports/mens-basketball/roster/ayden-clarke/4585" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-bold bg-rattler-gold text-rattler-deep hover:bg-yellow-300 transition self-start md:self-auto">
+            Official Rattlers Bio ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Clarke Season Averages & Totals -->
+      <div id="clarke-kpi-strip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3"></div>
+
+      <!-- Clarke Game-by-Game Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">2026–27 Game-by-Game Box Score Log</h3>
+            <p class="text-xs text-slate-500">Click "Edit Stats" on any game to record or update Ayden Clarke's individual line</p>
+          </div>
+          <span id="clarke-games-summary" class="text-xs font-bold text-rattler-blue"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm tabular-nums">
+            <thead class="bg-rattler-navy text-white">
+              <tr>
+                <th class="px-3 py-3 text-left font-bold uppercase">Date</th>
+                <th class="px-3 py-3 text-left font-bold uppercase">Opponent</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">Result</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">MIN</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">PTS</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">FG</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">3PT</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">FT</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">REB</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">AST</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">TO</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">STL</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">BLK</th>
+                <th class="px-3 py-3 text-right font-bold uppercase">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="clarke-gamelog-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEAM ANALYTICS & SPLITS -->
+    <section id="tab-analytics" class="hidden space-y-6">
+      <div id="analytics-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4"></div>
+
+      <!-- Home / Away / Neutral Splits -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Home, Away &amp; Neutral Splits</h2>
+            <p class="text-xs text-slate-500">Dynamically aggregated from all completed games</p>
+          </div>
+          <span class="text-xs font-semibold text-rattler-blue">Pace = FGA / Team Game Minutes (40 min reg.)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm tabular-nums">
+            <thead class="bg-rattler-navy text-white">
+              <tr>
+                <th class="px-4 py-3 text-left font-bold uppercase">Split</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">GP (W-L)</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">PPG</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">OPP PPG</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">Margin</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">FG%</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">3PT%</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">FT%</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">FGA/Min</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">Opp FGA/Min</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">RPG</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">APG</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">TO/G</th>
+              </tr>
+            </thead>
+            <tbody id="splits-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Win vs. Loss Trend Analysis & Measurable Win Threshold Metric -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-gradient-to-r from-rattler-navy to-rattler-blue text-white">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Win vs. Loss Trend Analysis &amp; Rattler Win Index</h2>
+            <p class="text-xs text-blue-100">Compares team metrics in Wins vs. Losses and scores each game against 4 measurable Win Factors</p>
+          </div>
+          <span id="win-loss-summary-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-rattler-gold text-rattler-deep self-start sm:self-auto"></span>
+        </div>
+        <div class="p-5 space-y-5">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm tabular-nums">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="px-3 py-2.5 text-left font-bold uppercase">Metric</th>
+                  <th class="px-3 py-2.5 text-center font-bold uppercase text-emerald-700">In Wins</th>
+                  <th class="px-3 py-2.5 text-center font-bold uppercase text-rose-700">In Losses</th>
+                  <th class="px-3 py-2.5 text-center font-bold uppercase text-rattler-navy">Win–Loss Swing</th>
+                </tr>
+              </thead>
+              <tbody id="win-loss-diff-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-rattler-navy mb-2">Rattler Win Threshold Score (4 Measurable Factors)</h3>
+              <p class="text-xs text-slate-600 mb-3">A game scores 1 point for each factor met: <strong>Opp FG% &lt; 42%</strong>, <strong>Team FG% ≥ 46%</strong>, <strong>REB Margin ≥ +10</strong>, and <strong>AST/TO ≥ 1.00</strong>.</p>
+              <div id="win-threshold-games" class="space-y-2 text-xs tabular-nums"></div>
+            </div>
+            <div class="p-4 rounded-xl bg-rattler-goldLight/60 border border-rattler-gold/60 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-rattler-navy mb-2">Player-Level Win vs. Loss Trend</h3>
+                <div id="player-win-loss-note" class="space-y-2 text-xs text-slate-700 leading-relaxed"></div>
+              </div>
+              <div class="text-[11px] text-slate-500 border-t border-rattler-gold/40 pt-2">
+                Updates automatically as new game scores and box stats are logged.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts: Pace & FG% -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Pace of Play: Shots Attempted per Minute</h2>
+            <p class="text-xs text-slate-500">St. Mary's vs. Opponent FGA per minute across completed games</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="paceChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Team Field Goal % by Game</h2>
+            <p class="text-xs text-slate-500">St. Mary's FG% vs. Opponent FG% per completed game</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="fgPctChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game-by-Game Team Shooting & Pace Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Game-by-Game Team Shooting &amp; Pace</h2>
+          <p class="text-xs text-slate-500">Verified box score shooting splits and shots per minute</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm tabular-nums">
+            <thead class="bg-rattler-navy text-white">
+              <tr>
+                <th class="px-3 py-3 text-left font-bold uppercase">Date</th>
+                <th class="px-3 py-3 text-left font-bold uppercase">Opponent</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">Result</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">StMU FG%</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">Opp FG%</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">3PT%</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">FT%</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">StMU FGA/m</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">Opp FGA/m</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">REB</th>
+                <th class="px-3 py-3 text-center font-bold uppercase">TO</th>
+              </tr>
+            </thead>
+            <tbody id="team-analytics-gamelog-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Team Category Leaders -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Team Category Leaders</h2>
+            <p class="text-xs text-slate-500">Verified 2026–27 leaders from <a href="https://rattlerathletics.com/sports/mens-basketball/stats/2026" target="_blank" rel="noopener noreferrer" class="text-rattler-blue hover:underline">Cumulative Stats</a> &amp; <a href="https://rattlerathletics.com/sports/mens-basketball/stats/2026-27/sul-ross-state/boxscore/8628" target="_blank" rel="noopener noreferrer" class="text-rattler-blue hover:underline">Dec 3 Sul Ross State Box Score</a></p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rattler-goldLight text-rattler-navy border border-rattler-gold/50">PPG • RPG • APG • BPG • SPG • TO • PF</span>
+        </div>
+        <div id="team-leaders-grid" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ACCOUNTING & DATA ANALYTICS LAB -->
+    <section id="tab-lab" class="hidden space-y-6">
+      <!-- Intro Banner -->
+      <div class="bg-gradient-to-r from-rattler-deep via-rattler-navy to-rattler-blue rounded-2xl p-6 text-white border-b-4 border-rattler-gold shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rattler-gold text-rattler-deep mb-2">
+              Ayden Clarke (#32) • Accounting &amp; Data Analytics Project
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Basketball Financial Ledger &amp; Statistical Lab</h2>
+            <p class="text-xs sm:text-sm text-blue-100 mt-1 max-w-3xl">
+              Translates box-score basketball into <strong>Accounting</strong> concepts (Possession Balance Sheet, Gross Shooting Margin, Shrinkage/Turnovers, Value-Add P&amp;L) and <strong>Data Analytics</strong> methods (Pearson Correlation, Standard Deviation, Z-Scores, and Sensitivity Modeling).
+            </p>
+          </div>
+          <div class="text-xs bg-white/10 border border-white/20 rounded-xl px-4 py-3 shrink-0">
+            <div class="text-rattler-gold font-bold uppercase text-[11px]">Sample Size Note</div>
+            <div id="lab-sample-note" class="text-blue-100 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accounting KPIs: Four Factors & Efficiency -->
+      <div id="lab-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4"></div>
+
+      <!-- Possession Ledger & Ayden Clarke Accounting Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200">
+            <h3 class="text-base font-bold text-slate-900">Possession Income Statement (Game-by-Game Efficiency)</h3>
+            <p class="text-xs text-slate-500">Poss ≈ FGA − OREB + TO + 0.44×FTA • ORtg = Pts/100 Poss • eFG% = (FGM + 0.5×3PM)/FGA • TS% = Pts/(2×(FGA+0.44×FTA))</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm tabular-nums">
+              <thead class="bg-rattler-navy text-white">
+                <tr>
+                  <th class="px-3 py-2.5 text-left font-bold uppercase">Game</th>
+                  <th class="px-2.5 py-2.5 text-center font-bold uppercase">Poss</th>
+                  <th class="px-2.5 py-2.5 text-center font-bold uppercase">ORtg</th>
+                  <th class="px-2.5 py-2.5 text-center font-bold uppercase">eFG%</th>
+                  <th class="px-2.5 py-2.5 text-center font-bold uppercase">TS%</th>
+                  <th class="px-2.5 py-2.5 text-center font-bold uppercase">TOV%</th>
+                  <th class="px-2.5 py-2.5 text-center font-bold uppercase">FTR</th>
+                  <th class="px-2.5 py-2.5 text-center font-bold uppercase">Margin Z</th>
+                </tr>
+              </thead>
+              <tbody id="lab-ledger-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ayden Clarke Accounting & Variance Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-rattler-navy px-5 py-4 border-b-2 border-rattler-gold">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rattler-gold">Individual Audit</span>
+            <h3 class="text-base font-extrabold text-white">Ayden Clarke — Value-Add &amp; Per-40</h3>
+          </div>
+          <div id="lab-clarke-audit" class="p-5 space-y-3 text-xs flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Data Analytics: Correlation Chart + What-If Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Win-Margin Drivers (Pearson Correlation r)</h3>
+            <p class="text-xs text-slate-500">Measures linear strength (-1.0 to +1.0) between each stat and St. Mary's scoring margin</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="corrChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Sensitivity / Break-Even Simulator -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Possession Break-Even &amp; Sensitivity Model</h3>
+              <button id="btn-reset-sim" type="button" class="text-xs font-bold text-rattler-blue hover:underline cursor-pointer">Reset to Season Avg</button>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Adjust team &amp; defensive assumptions to test projected scoring margin (Accounting CVP analysis)</p>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold text-slate-700"><span>Target Team TS% (Shooting Return)</span><span id="sim-ts-val" class="tabular-nums font-bold text-rattler-blue"></span></div>
+              <input id="sim-ts" type="range" min="40" max="68" step="0.5" class="w-full accent-rattler-blue cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold text-slate-700"><span>Target Possessions / Game</span><span id="sim-poss-val" class="tabular-nums font-bold text-rattler-blue"></span></div>
+              <input id="sim-poss" type="range" min="58" max="82" step="1" class="w-full accent-rattler-blue cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold text-slate-700"><span>Target Turnover Rate (TOV% Shrinkage)</span><span id="sim-tov-val" class="tabular-nums font-bold text-rattler-blue"></span></div>
+              <input id="sim-tov" type="range" min="8" max="24" step="0.5" class="w-full accent-rattler-blue cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold text-slate-700"><span>Opponent Points Allowed (Cost)</span><span id="sim-opp-val" class="tabular-nums font-bold text-rattler-navy"></span></div>
+              <input id="sim-opp" type="range" min="45" max="95" step="1" class="w-full accent-rattler-goldDark cursor-pointer" />
+            </div>
+          </div>
+
+          <div id="sim-output" class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200 text-center tabular-nums"></div>
+        </div>
+      </div>
+
+      <!-- Distribution & Variance Summary -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Descriptive Statistics (Mean μ &amp; Sample Std Dev s)</h3>
+        <div id="lab-variance-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs tabular-nums"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OFFICIAL LINKS & NOTES -->
+    <section id="tab-links" class="hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <h2 class="text-lg font-bold text-rattler-navy border-b border-slate-100 pb-2">Official Team &amp; Conference Links</h2>
+          <ul class="space-y-3 text-sm">
+            <li>
+              <a href="https://rattlerathletics.com/sports/mens-basketball/schedule/2026-27" target="_blank" rel="noopener noreferrer" class="font-semibold text-rattler-blue hover:underline flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-rattler-goldLight transition">
+                <span>2026–27 St. Mary's Men's Basketball Schedule</span>
+                <span class="text-xs text-slate-500">rattlerathletics.com ↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://rattlerathletics.com/sports/mens-basketball/stats/2026" target="_blank" rel="noopener noreferrer" class="font-semibold text-rattler-blue hover:underline flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-rattler-goldLight transition">
+                <span>2026–27 Cumulative Team &amp; Player Statistics</span>
+                <span class="text-xs text-slate-500">rattlerathletics.com ↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://rattlerathletics.com/sports/mens-basketball/roster" target="_blank" rel="noopener noreferrer" class="font-semibold text-rattler-blue hover:underline flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-rattler-goldLight transition">
+                <span>2026–27 Men's Basketball Roster</span>
+                <span class="text-xs text-slate-500">rattlerathletics.com ↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://rattlerathletics.com/sports/mens-basketball/roster/ayden-clarke/4585" target="_blank" rel="noopener noreferrer" class="font-semibold text-rattler-blue hover:underline flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-rattler-goldLight transition">
+                <span>Ayden Clarke (#32) Official Player Profile</span>
+                <span class="text-xs text-slate-500">rattlerathletics.com ↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://lonestarconference.org/stats.aspx?path=mbball&year=2026" target="_blank" rel="noopener noreferrer" class="font-semibold text-rattler-blue hover:underline flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-rattler-goldLight transition">
+                <span>Lone Star Conference Men's Basketball Stats</span>
+                <span class="text-xs text-slate-500">lonestarconference.org ↗</span>
+              </a>
+            </li>
+          </ul>
+          <h3 class="text-sm font-bold text-rattler-navy border-b border-slate-100 pt-2 pb-1.5">Live Streaming &amp; Free Game-Day Coverage</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li>
+              <a href="https://rattlerathletics.com/coverage" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-800 hover:underline flex items-center justify-between p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition">
+                <span>Live Stats &amp; Game-Day Coverage Hub (Free)</span>
+                <span class="text-xs text-emerald-700">rattlerathletics.com ↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://rattlerathletics.com/sports/2012/12/19/rattlerslive.aspx?id=26" target="_blank" rel="noopener noreferrer" class="font-semibold text-rattler-blue hover:underline flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-rattler-goldLight transition">
+                <span>Rattler Network (Free Highlights &amp; On-Demand)</span>
+                <span class="text-xs text-slate-500">rattlerathletics.com ↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://go.flocollege.com/watch/st-marys-tx-mens-basketball" target="_blank" rel="noopener noreferrer" class="font-semibold text-rattler-navy hover:underline flex items-center justify-between p-2.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 transition">
+                <span>Live Video Stream — FloCollege (Paid Subscription)</span>
+                <span class="text-xs text-amber-800">go.flocollege.com ↗</span>
+              </a>
+              <p class="text-[11px] text-slate-500 mt-1 px-1">
+                LSC &amp; St. Mary's home video streams are exclusive to FloCollege (no free official live video stream). <a href="https://lonestarconference.org/news/2026/8/24/general-lsc-announces-flocollege-subscription-options-for-2026-27.aspx" target="_blank" rel="noopener noreferrer" class="text-rattler-blue hover:underline">LSC pricing details ↗</a>
+              </p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <h2 class="text-lg font-bold text-rattler-navy border-b border-slate-100 pb-2">Postseason &amp; Tracking Notes</h2>
+          <div class="space-y-3 text-sm text-slate-700">
+            <div class="p-3 rounded-xl bg-rattler-goldLight border border-rattler-gold/60">
+              <p class="font-bold text-rattler-navy">2027 Postseason Key Dates</p>
+              <ul class="mt-1.5 space-y-1 text-xs text-slate-700">
+                <li>• <strong>Lone Star Conference Tournament:</strong> March 2 (First Round), March 5 (Quarterfinals), March 6 (Semifinals), March 7 (Final)</li>
+                <li>• <strong>NCAA D-II South Central Regional:</strong> March 12–15, 2027</li>
+                <li>• <strong>NCAA D-II Elite Eight / Final Four:</strong> March 22–26, 2027</li>
+              </ul>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>How updates work:</strong> Pre-loaded with verified results and Ayden Clarke box scores through December 3, 2026. Whenever a new game finishes, click <strong>+ Log / Update Game</strong> (or <strong>Edit</strong> on any row) to enter the final score and Ayden's stats. All changes save automatically in your browser.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer transition">
+                <span>Import JSON Backup</span>
+                <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Edit Game & Clarke Stats Modal -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="bg-rattler-navy px-6 py-4 flex items-center justify-between border-b-2 border-rattler-gold sticky top-0 z-10">
+        <div>
+          <h3 id="modal-title" class="text-lg font-extrabold text-white">Update Game &amp; Ayden Clarke Stats</h3>
+          <p id="modal-subtitle" class="text-xs text-blue-100 mt-0.5"></p>
+        </div>
+        <button id="btn-close-modal" type="button" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="edit-game-form" class="p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-3">
+            <label for="select-game-id" class="block text-xs font-bold uppercase text-slate-500 mb-1">Select Game</label>
+            <select id="select-game-id" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-rattler-blue focus:border-rattler-blue"></select>
+          </div>
+          <div>
+            <label for="input-status" class="block text-xs font-bold uppercase text-slate-500 mb-1">Status</label>
+            <select id="input-status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium">
+              <option value="Final">Final</option>
+              <option value="Upcoming">Upcoming</option>
+            </select>
+          </div>
+          <div>
+            <label for="input-stmu-score" class="block text-xs font-bold uppercase text-slate-500 mb-1">St. Mary's Score</label>
+            <input id="input-stmu-score" type="number" min="0" max="200" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="input-opp-score" class="block text-xs font-bold uppercase text-slate-500 mb-1">Opponent Score</label>
+            <input id="input-opp-score" type="number" min="0" max="200" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-rattler-navy">Ayden Clarke (#32) Box Score</h4>
+            <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+              <input id="input-clarke-played" type="checkbox" class="rounded border-slate-300 text-rattler-blue focus:ring-rattler-blue w-4 h-4" />
+              <span>Played in this game</span>
+            </label>
+          </div>
+
+          <div id="clarke-fields-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-3">
+            <div><label class="block text-[11px] font-bold text-slate-500">MIN</label><input id="c-min" type="number" min="0" max="60" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">PTS</label><input id="c-pts" type="number" min="0" max="100" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">FGM</label><input id="c-fgm" type="number" min="0" max="50" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">FGA</label><input id="c-fga" type="number" min="0" max="50" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">3PM</label><input id="c-tpm" type="number" min="0" max="30" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">3PA</label><input id="c-tpa" type="number" min="0" max="30" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">FTM</label><input id="c-ftm" type="number" min="0" max="30" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">FTA</label><input id="c-fta" type="number" min="0" max="30" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">OREB</label><input id="c-oreb" type="number" min="0" max="30" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">DREB</label><input id="c-dreb" type="number" min="0" max="30" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">AST</label><input id="c-ast" type="number" min="0" max="30" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">TO</label><input id="c-to" type="number" min="0" max="20" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">STL</label><input id="c-stl" type="number" min="0" max="20" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">BLK</label><input id="c-blk" type="number" min="0" max="20" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-500">PF</label><input id="c-pf" type="number" min="0" max="5" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm tabular-nums" /></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-sm font-bold bg-rattler-blue text-white hover:bg-rattler-navy shadow-sm cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Reset to Verified Baseline?</h3>
+      <p class="text-sm text-slate-600">
+        This will restore the official 2026–27 schedule, scores, and Ayden Clarke stats verified through December 3, 2026, clearing any local edits.
+      </p>
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-lg text-sm font-bold bg-red-600 text-white hover:bg-red-700 cursor-pointer">Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-rattler-navy text-white text-sm font-semibold shadow-lg border-l-4 border-rattler-gold"></div>
+
+  <script>
+    const STORAGE_KEY = 'stmu_rattlers_2026_27_v3';
+
+    const emptyClarke = () => ({
+      played: false, min: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0,
+      ftm: 0, fta: 0, oreb: 0, dreb: 0, ast: 0, to: 0, stl: 0, blk: 0, pf: 0
+    });
+
+    let baselineGames = [];
+    let games = [];
+    let activeTab = 'overview';
+    let scheduleFilter = 'all';
+    let scheduleQuery = '';
+    let teamChartInstance = null;
+    let clarkeChartInstance = null;
+    let paceChartInstance = null;
+    let fgPctChartInstance = null;
+    let corrChartInstance = null;
+
+    const VERIFIED_LEADERS = [
+      { stat: 'PPG (Scoring)', leader: 'Lawyer Jones (#4)', value: '11.5 PPG', note: '23 pts in 2-GP cumulative; KD Davis had 20 pts on 12/3' },
+      { stat: 'RPG (Rebounding)', leader: 'Paora Winitana (#45)', value: '8.5 RPG', note: '17 reb in 2-GP cumulative; KD Davis had 12 reb (11/25) & 10 reb (12/3)' },
+      { stat: 'APG (Assists)', leader: 'Paora Winitana (#45)', value: '3.0 APG', note: '6 ast in 2-GP cumulative; 4 ast on 12/3 at Sul Ross' },
+      { stat: 'SPG (Steals)', leader: 'Lawyer Jones (#4)', value: '3.0 SPG', note: '6 stl in 2-GP cumulative; Raken Vargas had 3 stl on 12/3' },
+      { stat: 'BPG (Blocks)', leader: 'Jai Chisolm / Winitana', value: '0.5–1.0', note: 'Chisolm 1 blk (2-GP); Winitana, Webb & Dehwe 1 blk each on 12/3' },
+      { stat: 'Turnovers (TO)', leader: 'Vargas / Banks', value: '3.0 TO/G', note: '6 TO each in 2-GP cumulative; Winitana 6 TO on 12/3' },
+      { stat: 'Fouls (PF)', leader: 'Raken Vargas (#10)', value: '3.0 PF/G', note: '6 PF in 2-GP cumulative; Banks 4 PF on 12/3' }
+    ];
+
+    function cloneBaseline() {
+      return JSON.parse(JSON.stringify(baselineGames));
+    }
+
+    function loadLocalGames() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function mergeWithBaseline(localGames, remoteGames) {
+      if (!Array.isArray(localGames) || localGames.length === 0) {
+        return JSON.parse(JSON.stringify(remoteGames));
+      }
+      const localById = new Map(localGames.map(g => [g.id, g]));
+      return remoteGames.map(remote => {
+        const local = localById.get(remote.id);
+        if (!local) return JSON.parse(JSON.stringify(remote));
+        if (local.status !== 'Final' && remote.status === 'Final') {
+          return JSON.parse(JSON.stringify(remote));
+        }
+        return local;
+      });
+    }
+
+    function saveGames() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function computeTeamStats() {
+      const finals = games.filter(g => g.status === 'Final' && g.stmuScore !== null && g.oppScore !== null);
+      let w = 0, l = 0, lscW = 0, lscL = 0, homeW = 0, homeL = 0, awayW = 0, awayL = 0, neutW = 0, neutL = 0;
+      let pf = 0, pa = 0;
+      finals.forEach(g => {
+        const win = g.stmuScore > g.oppScore;
+        pf += Number(g.stmuScore);
+        pa += Number(g.oppScore);
+        if (win) w++; else l++;
+        if (g.isLSC) { if (win) lscW++; else lscL++; }
+        if (g.siteType === 'Home') { if (win) homeW++; else homeL++; }
+        else if (g.siteType === 'Away') { if (win) awayW++; else awayL++; }
+        else { if (win) neutW++; else neutL++; }
+      });
+
+      let streak = '—';
+      if (finals.length > 0) {
+        const lastWin = finals[finals.length - 1].stmuScore > finals[finals.length - 1].oppScore;
+        let count = 0;
+        for (let i = finals.length - 1; i >= 0; i--) {
+          const isWin = finals[i].stmuScore > finals[i].oppScore;
+          if (isWin === lastWin) count++; else break;
+        }
+        streak = (lastWin ? 'W' : 'L') + count;
+      }
+
+      const gp = finals.length;
+      const ppg = gp > 0 ? (pf / gp).toFixed(1) : '0.0';
+      const oppg = gp > 0 ? (pa / gp).toFixed(1) : '0.0';
+      const marginVal = gp > 0 ? (pf - pa) / gp : 0;
+      const margin = (marginVal >= 0 ? '+' : '') + marginVal.toFixed(1);
+
+      return { finals, gp, w, l, lscW, lscL, homeW, homeL, awayW, awayL, neutW, neutL, pf, pa, ppg, oppg, margin, streak };
+    }
+
+    function computeClarkeStats() {
+      const apps = games.filter(g => g.status === 'Final' && g.clarke && g.clarke.played);
+      const t = { gp: apps.length, min: 0, pts: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0, oreb: 0, dreb: 0, reb: 0, ast: 0, to: 0, stl: 0, blk: 0, pf: 0 };
+      apps.forEach(g => {
+        const c = g.clarke;
+        t.min += c.min; t.pts += c.pts;
+        t.fgm += c.fgm; t.fga += c.fga;
+        t.tpm += c.tpm; t.tpa += c.tpa;
+        t.ftm += c.ftm; t.fta += c.fta;
+        t.oreb += c.oreb; t.dreb += c.dreb;
+        t.reb += (c.oreb + c.dreb);
+        t.ast += c.ast; t.to += c.to; t.stl += c.stl; t.blk += c.blk; t.pf += c.pf;
+      });
+      const div = (n, d) => d > 0 ? (n / d).toFixed(1) : '0.0';
+      const pct = (m, a) => a > 0 ? (m / a).toFixed(3).replace(/^0/, '') : '.000';
+      return {
+        ...t,
+        mpg: div(t.min, t.gp),
+        ppg: div(t.pts, t.gp),
+        rpg: div(t.reb, t.gp),
+        apg: div(t.ast, t.gp),
+        fgPct: pct(t.fgm, t.fga),
+        tpPct: pct(t.tpm, t.tpa),
+        ftPct: pct(t.ftm, t.fta)
+      };
+    }
+
+    function renderHeader() {
+      const ts = computeTeamStats();
+      const pills = [
+        { label: 'Overall', val: `${ts.w}-${ts.l}` },
+        { label: 'LSC', val: `${ts.lscW}-${ts.lscL}` },
+        { label: 'Home', val: `${ts.homeW}-${ts.homeL}` },
+        { label: 'Away', val: `${ts.awayW}-${ts.awayL}` },
+        { label: 'Streak', val: ts.streak, gold: ts.streak.startsWith('W') }
+      ];
+      document.getElementById('header-record-pills').innerHTML = pills.map(p => `
+        <div class="px-3 py-1 rounded-lg ${p.gold ? 'bg-rattler-gold text-rattler-deep' : 'bg-white/15 text-white'} text-xs font-bold tabular-nums">
+          <span class="opacity-75 font-medium mr-1">${p.label}:</span>${p.val}
+        </div>
+      `).join('');
+
+      const next = games.find(g => g.status === 'Upcoming');
+      const banner = document.getElementById('next-game-banner');
+      if (next) {
+        const prefix = next.siteType === 'Away' ? 'at' : 'vs.';
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+            <span class="px-2 py-0.5 rounded bg-rattler-gold text-rattler-deep font-extrabold uppercase text-[11px]">Next Game</span>
+            <span class="font-bold text-white">${next.displayDate} • ${next.time}</span>
+            <span class="text-blue-100">${prefix} <strong class="text-white">${next.opponent}</strong> (${next.venue}, ${next.city})</span>
+            ${next.isLSC ? '<span class="px-2 py-0.5 rounded bg-white/15 text-rattler-gold text-[11px] font-bold">LSC</span>' : ''}
+          </div>
+          <div class="flex items-center gap-3 self-start sm:self-auto">
+            <a href="https://rattlerathletics.com/coverage" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-white/90 hover:text-rattler-gold hover:underline">Live Stats (Free) ↗</a>
+            <a href="https://go.flocollege.com/watch/st-marys-tx-mens-basketball" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-white/90 hover:text-rattler-gold hover:underline">Watch (FloCollege) ↗</a>
+            <button type="button" data-edit-game="${next.id}" class="text-xs font-bold text-rattler-gold hover:underline cursor-pointer">
+              Log Result →
+            </button>
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `<div class="text-xs sm:text-sm font-semibold text-rattler-gold">Regular season complete! All 28 games logged.</div>`;
+      }
+    }
+
+    function renderOverview() {
+      const ts = computeTeamStats();
+      const cs = computeClarkeStats();
+
+      const kpis = [
+        { label: 'Overall Record', value: `${ts.w}-${ts.l}`, sub: `${ts.gp} Games Played`, accent: 'border-rattler-blue' },
+        { label: 'LSC Record', value: `${ts.lscW}-${ts.lscL}`, sub: 'Lone Star Conf.', accent: 'border-rattler-gold' },
+        { label: 'Points / Game', value: ts.ppg, sub: `${ts.pf} Total PTS`, accent: 'border-rattler-blue' },
+        { label: 'Opp PPG', value: ts.oppg, sub: `${ts.pa} Opp PTS`, accent: 'border-slate-400' },
+        { label: 'Scoring Margin', value: ts.margin, sub: 'Per Game', accent: Number(ts.margin) >= 0 ? 'border-emerald-500' : 'border-rose-500' },
+        { label: 'Current Streak', value: ts.streak, sub: `Home ${ts.homeW}-${ts.homeL} • Away ${ts.awayW}-${ts.awayL}`, accent: 'border-rattler-gold' }
+      ];
+      document.getElementById('team-kpi-grid').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-xl border border-slate-200 border-t-4 ${k.accent} p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${k.label}</div>
+          <div class="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">${k.value}</div>
+          <div class="mt-0.5 text-xs text-slate-500">${k.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('overview-clarke-stats').innerHTML = `
+        <div class="grid grid-cols-3 gap-2.5 text-center tabular-nums">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">GP</div>
+            <div class="text-xl font-extrabold text-rattler-navy">${cs.gp}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">MPG</div>
+            <div class="text-xl font-extrabold text-rattler-navy">${cs.mpg}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-rattler-goldLight border border-rattler-gold/60">
+            <div class="text-[11px] font-bold text-rattler-navy uppercase">PPG</div>
+            <div class="text-xl font-extrabold text-rattler-navy">${cs.ppg}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">RPG</div>
+            <div class="text-xl font-extrabold text-rattler-navy">${cs.rpg}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">APG</div>
+            <div class="text-xl font-extrabold text-rattler-navy">${cs.apg}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[11px] font-bold text-slate-500 uppercase">FT%</div>
+            <div class="text-xl font-extrabold text-rattler-navy">${cs.ftPct}</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1">
+          <div class="flex justify-between"><span>Totals (${cs.gp} GP):</span><strong class="tabular-nums">${cs.pts} PTS • ${cs.reb} REB • ${cs.ast} AST</strong></div>
+          <div class="flex justify-between"><span>Shooting:</span><strong class="tabular-nums">${cs.fgm}-${cs.fga} FG • ${cs.tpm}-${cs.tpa} 3PT • ${cs.ftm}-${cs.fta} FT</strong></div>
+        </div>
+        <button id="btn-goto-clarke" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-rattler-blue text-white hover:bg-rattler-navy transition cursor-pointer">
+          Open Ayden Clarke Full Game Log →
+        </button>
+      `;
+
+      document.getElementById('chart-team-record-label').textContent = `${ts.w}-${ts.l} Overall (${ts.lscW}-${ts.lscL} LSC)`;
+
+      // Recent Games + Next 2 Upcoming
+      const recent = ts.finals.slice(-4).reverse();
+      const upcoming = games.filter(g => g.status === 'Upcoming').slice(0, 2);
+      const listHtml = [
+        ...recent.map(g => {
+          const win = g.stmuScore > g.oppScore;
+          const badge = win ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+          const wl = win ? 'W' : 'L';
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100/80 transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-xs font-extrabold ${badge}">${wl}</span>
+                  <span class="font-bold text-sm text-slate-900 truncate">${g.siteType === 'Away' ? '@' : 'vs'} ${g.opponent}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${g.displayDate} • ${g.city}${g.isLSC ? ' • LSC' : ''}</div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-sm font-extrabold tabular-nums text-slate-900">${g.stmuScore}–${g.oppScore}</span>
+                <button type="button" data-edit-game="${g.id}" class="text-xs font-semibold text-rattler-blue hover:underline cursor-pointer">Edit</button>
+              </div>
+            </div>
+          `;
+        }),
+        ...upcoming.map(g => `
+          <div class="flex items-center justify-between p-3 rounded-xl border border-rattler-gold/50 bg-rattler-goldLight/60">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-rattler-gold text-rattler-deep">NEXT</span>
+                <span class="font-bold text-sm text-slate-900 truncate">${g.siteType === 'Away' ? '@' : 'vs'} ${g.opponent}</span>
+              </div>
+              <div class="text-xs text-slate-600 mt-0.5">${g.displayDate} • ${g.time} • ${g.venue}</div>
+            </div>
+            <button type="button" data-edit-game="${g.id}" class="text-xs font-bold text-rattler-navy hover:underline shrink-0 cursor-pointer">Log</button>
+          </div>
+        `)
+      ].join('');
+      document.getElementById('overview-recent-games').innerHTML = listHtml;
+
+      renderCharts(ts.finals);
+    }
+
+    function renderCharts(finals) {
+      const ctx1 = document.getElementById('teamScoringChart').getContext('2d');
+      if (teamChartInstance) teamChartInstance.destroy();
+      teamChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: finals.map(g => `${g.displayDate.split(' (')[0]} ${g.opponent.split(' ')[0]}`),
+          datasets: [
+            {
+              label: "St. Mary's",
+              data: finals.map(g => g.stmuScore),
+              backgroundColor: '#004C97',
+              borderRadius: 6
+            },
+            {
+              label: 'Opponent',
+              data: finals.map(g => g.oppScore),
+              backgroundColor: '#F2C75C',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('clarkeTrendChart').getContext('2d');
+      if (clarkeChartInstance) clarkeChartInstance.destroy();
+      clarkeChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: finals.map(g => g.displayDate.split(' (')[0]),
+          datasets: [
+            {
+              label: 'MIN',
+              data: finals.map(g => (g.clarke && g.clarke.played ? g.clarke.min : 0)),
+              backgroundColor: '#004C97',
+              borderRadius: 5
+            },
+            {
+              label: 'PTS',
+              data: finals.map(g => (g.clarke && g.clarke.played ? g.clarke.pts : 0)),
+              backgroundColor: '#F2C75C',
+              borderRadius: 5
+            },
+            {
+              label: 'REB + AST',
+              data: finals.map(g => (g.clarke && g.clarke.played ? (g.clarke.oreb + g.clarke.dreb + g.clarke.ast) : 0)),
+              backgroundColor: '#64748B',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#E2E8F0' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderSchedule() {
+      const q = scheduleQuery.trim().toLowerCase();
+      const filtered = games.filter(g => {
+        if (scheduleFilter === 'completed' && g.status !== 'Final') return false;
+        if (scheduleFilter === 'upcoming' && g.status !== 'Upcoming') return false;
+        if (scheduleFilter === 'home' && g.siteType !== 'Home') return false;
+        if (scheduleFilter === 'away' && g.siteType !== 'Away') return false;
+        if (scheduleFilter === 'lsc' && !g.isLSC) return false;
+        if (q && !(`${g.opponent} ${g.city} ${g.venue}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('schedule-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No games match your current filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(g => {
+        const isFinal = g.status === 'Final';
+        const win = isFinal && g.stmuScore > g.oppScore;
+        const resultHtml = isFinal
+          ? `<span class="inline-flex items-center gap-1.5 font-extrabold tabular-nums ${win ? 'text-emerald-700' : 'text-rose-700'}">
+               <span class="px-1.5 py-0.5 rounded text-[11px] ${win ? 'bg-emerald-100' : 'bg-rose-100'}">${win ? 'W' : 'L'}</span>
+               ${g.stmuScore}–${g.oppScore}
+             </span>`
+          : `<span class="text-xs font-semibold text-slate-600">${g.time}</span>`;
+
+        const clarkeHtml = isFinal
+          ? (g.clarke && g.clarke.played
+              ? `<span class="text-xs font-semibold text-rattler-navy tabular-nums">${g.clarke.min}m • ${g.clarke.pts}p • ${g.clarke.oreb + g.clarke.dreb}r • ${g.clarke.ast}a</span>`
+              : `<span class="text-xs text-slate-400">DNP</span>`)
+          : `<span class="text-xs text-slate-400">—</span>`;
+
+        const siteBadge = g.siteType === 'Home'
+          ? 'bg-rattler-blue/10 text-rattler-blue'
+          : g.siteType === 'Away' ? 'bg-slate-100 text-slate-700' : 'bg-amber-100 text-amber-800';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 whitespace-nowrap font-semibold text-slate-800">${g.displayDate}</td>
+            <td class="px-4 py-3 font-bold text-slate-900">
+              ${g.siteType === 'Away' ? '<span class="text-slate-400 font-normal mr-1">@</span>' : '<span class="text-slate-400 font-normal mr-1">vs</span>'}${g.opponent}
+              ${g.boxScoreUrl ? `<a href="${g.boxScoreUrl}" target="_blank" rel="noopener noreferrer" class="ml-1.5 text-[11px] font-semibold text-rattler-blue hover:underline">Box ↗</a>` : ''}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600 hidden md:table-cell">${g.venue}, ${g.city}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${siteBadge}">${g.siteType}</span>
+              ${g.isLSC ? '<span class="ml-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rattler-goldLight text-rattler-navy border border-rattler-gold/50">LSC</span>' : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">${resultHtml}</td>
+            <td class="px-4 py-3 whitespace-nowrap hidden sm:table-cell">${clarkeHtml}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-right">
+              <button type="button" data-edit-game="${g.id}" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 hover:bg-rattler-blue hover:text-white text-slate-700 transition cursor-pointer">
+                ${isFinal ? 'Edit' : 'Log'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderClarkeTab() {
+      const cs = computeClarkeStats();
+      const cards = [
+        { label: 'GP', val: cs.gp },
+        { label: 'MIN / G', val: cs.mpg },
+        { label: 'PTS / G', val: cs.ppg },
+        { label: 'REB / G', val: cs.rpg },
+        { label: 'AST / G', val: cs.apg },
+        { label: 'FG%', val: cs.fgPct },
+        { label: '3PT%', val: cs.tpPct },
+        { label: 'FT%', val: cs.ftPct }
+      ];
+      document.getElementById('clarke-kpi-strip').innerHTML = cards.map(c => `
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 text-center shadow-sm">
+          <div class="text-[11px] font-bold uppercase text-slate-500">${c.label}</div>
+          <div class="mt-1 text-xl font-extrabold text-rattler-navy tabular-nums">${c.val}</div>
+        </div>
+      `).join('');
+
+      const finals = games.filter(g => g.status === 'Final');
+      document.getElementById('clarke-games-summary').textContent = `${cs.gp} Appearances in ${finals.length} Completed Games`;
+
+      const tbody = document.getElementById('clarke-gamelog-body');
+      tbody.innerHTML = finals.map(g => {
+        const win = g.stmuScore > g.oppScore;
+        const c = g.clarke || emptyClarke();
+        const res = `<span class="font-bold ${win ? 'text-emerald-700' : 'text-rose-700'}">${win ? 'W' : 'L'} ${g.stmuScore}-${g.oppScore}</span>`;
+        if (!c.played) {
+          return `
+            <tr class="hover:bg-slate-50 text-slate-400">
+              <td class="px-3 py-3 font-medium text-slate-700">${g.displayDate}</td>
+              <td class="px-3 py-3 font-semibold text-slate-800">${g.siteType === 'Away' ? '@' : 'vs'} ${g.opponent}</td>
+              <td class="px-3 py-3 text-center">${res}</td>
+              <td colspan="10" class="px-3 py-3 text-center italic">Did Not Play (DNP)</td>
+              <td class="px-3 py-3 text-right">
+                <button type="button" data-edit-game="${g.id}" class="px-2.5 py-1 rounded text-xs font-bold bg-slate-100 hover:bg-rattler-blue hover:text-white text-slate-700 cursor-pointer">Edit Stats</button>
+              </td>
+            </tr>
+          `;
+        }
+        return `
+          <tr class="hover:bg-rattler-goldLight/40 bg-rattler-goldLight/20">
+            <td class="px-3 py-3 font-semibold text-slate-800">${g.displayDate}</td>
+            <td class="px-3 py-3 font-bold text-rattler-navy">${g.siteType === 'Away' ? '@' : 'vs'} ${g.opponent}</td>
+            <td class="px-3 py-3 text-center">${res}</td>
+            <td class="px-3 py-3 text-center font-semibold">${c.min}</td>
+            <td class="px-3 py-3 text-center font-extrabold text-rattler-navy">${c.pts}</td>
+            <td class="px-3 py-3 text-center">${c.fgm}-${c.fga}</td>
+            <td class="px-3 py-3 text-center">${c.tpm}-${c.tpa}</td>
+            <td class="px-3 py-3 text-center">${c.ftm}-${c.fta}</td>
+            <td class="px-3 py-3 text-center font-semibold">${c.oreb + c.dreb}</td>
+            <td class="px-3 py-3 text-center">${c.ast}</td>
+            <td class="px-3 py-3 text-center">${c.to}</td>
+            <td class="px-3 py-3 text-center">${c.stl}</td>
+            <td class="px-3 py-3 text-center">${c.blk}</td>
+            <td class="px-3 py-3 text-right">
+              <button type="button" data-edit-game="${g.id}" class="px-2.5 py-1 rounded text-xs font-bold bg-rattler-blue text-white hover:bg-rattler-navy cursor-pointer">Edit Stats</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function computeSplitRow(label, list) {
+      let w = 0, l = 0, pf = 0, pa = 0;
+      let fgm = 0, fga = 0, tpm = 0, tpa = 0, ftm = 0, fta = 0, reb = 0, ast = 0, to = 0, min = 0;
+      let oFgm = 0, oFga = 0, oMin = 0;
+      list.forEach(g => {
+        if (g.stmuScore > g.oppScore) w++; else l++;
+        pf += g.stmuScore; pa += g.oppScore;
+        if (g.teamBox) {
+          fgm += g.teamBox.fgm; fga += g.teamBox.fga;
+          tpm += g.teamBox.tpm; tpa += g.teamBox.tpa;
+          ftm += g.teamBox.ftm; fta += g.teamBox.fta;
+          reb += g.teamBox.reb; ast += g.teamBox.ast; to += g.teamBox.to;
+          min += g.teamBox.min || 40;
+        }
+        if (g.oppBox) {
+          oFgm += g.oppBox.fgm; oFga += g.oppBox.fga;
+          oMin += g.oppBox.min || 40;
+        }
+      });
+      const gp = list.length;
+      const pct = (m, a) => a > 0 ? (m / a * 100).toFixed(1) + '%' : '—';
+      const avg = (n, d) => d > 0 ? (n / d).toFixed(1) : '—';
+      const marginVal = gp > 0 ? (pf - pa) / gp : 0;
+      const margin = gp > 0 ? ((marginVal >= 0 ? '+' : '') + marginVal.toFixed(1)) : '—';
+      return {
+        label, gp, wl: `${w}-${l}`,
+        ppg: avg(pf, gp), oppg: avg(pa, gp), margin, marginVal,
+        fgPct: pct(fgm, fga), tpPct: pct(tpm, tpa), ftPct: pct(ftm, fta),
+        oppFgPct: pct(oFgm, oFga),
+        pace: min > 0 ? (fga / min).toFixed(2) : '—',
+        oppPace: oMin > 0 ? (oFga / oMin).toFixed(2) : '—',
+        rpg: avg(reb, gp), apg: avg(ast, gp), tog: avg(to, gp)
+      };
+    }
+
+    function renderAnalytics() {
+      const finals = games.filter(g => g.status === 'Final' && g.stmuScore !== null && g.oppScore !== null);
+      const season = computeSplitRow('Season Total', finals);
+      const home = computeSplitRow('Home (Bill Greehey)', finals.filter(g => g.siteType === 'Home'));
+      const away = computeSplitRow('Away (Road)', finals.filter(g => g.siteType === 'Away'));
+      const neut = computeSplitRow('Neutral Site', finals.filter(g => g.siteType === 'Neutral'));
+
+      const kpis = [
+        { label: 'Team FG%', value: season.fgPct, sub: `Opp: ${season.oppFgPct}`, accent: 'border-rattler-blue' },
+        { label: 'Team 3PT%', value: season.tpPct, sub: 'Season 3-Point', accent: 'border-rattler-gold' },
+        { label: 'Team FT%', value: season.ftPct, sub: 'Free Throw %', accent: 'border-slate-400' },
+        { label: 'StMU Pace', value: `${season.pace}`, sub: 'FGA / Minute', accent: 'border-rattler-blue' },
+        { label: 'Opp Pace', value: `${season.oppPace}`, sub: 'Opp FGA / Min', accent: 'border-rattler-gold' },
+        { label: 'Scoring Diff', value: season.margin, sub: `${season.ppg} vs ${season.oppg} PPG`, accent: season.marginVal >= 0 ? 'border-emerald-500' : 'border-rose-500' }
+      ];
+      document.getElementById('analytics-kpi-grid').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-xl border border-slate-200 border-t-4 ${k.accent} p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${k.label}</div>
+          <div class="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">${k.value}</div>
+          <div class="mt-0.5 text-xs text-slate-500">${k.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('splits-table-body').innerHTML = [season, home, away, neut].map((r, i) => `
+        <tr class="${i === 0 ? 'bg-rattler-goldLight/40 font-semibold' : 'hover:bg-slate-50'}">
+          <td class="px-4 py-3 font-bold text-rattler-navy">${r.label}</td>
+          <td class="px-3 py-3 text-center font-bold">${r.gp} (${r.wl})</td>
+          <td class="px-3 py-3 text-center">${r.ppg}</td>
+          <td class="px-3 py-3 text-center">${r.oppg}</td>
+          <td class="px-3 py-3 text-center font-bold ${r.marginVal >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${r.margin}</td>
+          <td class="px-3 py-3 text-center font-bold">${r.fgPct}</td>
+          <td class="px-3 py-3 text-center">${r.tpPct}</td>
+          <td class="px-3 py-3 text-center">${r.ftPct}</td>
+          <td class="px-3 py-3 text-center font-bold text-rattler-blue">${r.pace}</td>
+          <td class="px-3 py-3 text-center">${r.oppPace}</td>
+          <td class="px-3 py-3 text-center">${r.rpg}</td>
+          <td class="px-3 py-3 text-center">${r.apg}</td>
+          <td class="px-3 py-3 text-center">${r.tog}</td>
+        </tr>
+      `).join('');
+
+      const boxGames = finals.filter(g => g.teamBox && g.oppBox);
+      document.getElementById('team-analytics-gamelog-body').innerHTML = boxGames.map(g => {
+        const win = g.stmuScore > g.oppScore;
+        const tb = g.teamBox, ob = g.oppBox;
+        const pct = (m, a) => a > 0 ? (m / a * 100).toFixed(1) + '%' : '—';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-3 font-semibold text-slate-800">${g.displayDate}</td>
+            <td class="px-3 py-3 font-bold text-slate-900">${g.siteType === 'Away' ? '@' : 'vs'} ${g.opponent}</td>
+            <td class="px-3 py-3 text-center font-bold ${win ? 'text-emerald-700' : 'text-rose-700'}">${win ? 'W' : 'L'} ${g.stmuScore}-${g.oppScore}</td>
+            <td class="px-3 py-3 text-center font-bold text-rattler-navy">${pct(tb.fgm, tb.fga)} <span class="text-[11px] font-normal text-slate-500">(${tb.fgm}-${tb.fga})</span></td>
+            <td class="px-3 py-3 text-center">${pct(ob.fgm, ob.fga)} <span class="text-[11px] font-normal text-slate-500">(${ob.fgm}-${ob.fga})</span></td>
+            <td class="px-3 py-3 text-center">${pct(tb.tpm, tb.tpa)}</td>
+            <td class="px-3 py-3 text-center">${pct(tb.ftm, tb.fta)}</td>
+            <td class="px-3 py-3 text-center font-bold text-rattler-blue">${(tb.fga / (tb.min || 40)).toFixed(2)}</td>
+            <td class="px-3 py-3 text-center">${(ob.fga / (ob.min || 40)).toFixed(2)}</td>
+            <td class="px-3 py-3 text-center">${tb.reb}</td>
+            <td class="px-3 py-3 text-center">${tb.to}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('team-leaders-grid').innerHTML = VERIFIED_LEADERS.map(l => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rattler-blue">${l.stat}</div>
+            <div class="mt-1 text-base font-extrabold text-rattler-navy">${l.leader}</div>
+            <div class="text-lg font-black text-slate-900 tabular-nums mt-0.5">${l.value}</div>
+          </div>
+          <p class="mt-2 text-[11px] text-slate-500 leading-snug">${l.note}</p>
+        </div>
+      `).join('');
+
+      // Win vs. Loss Trend Analysis
+      const wins = finals.filter(g => g.stmuScore > g.oppScore && g.teamBox && g.oppBox);
+      const losses = finals.filter(g => g.stmuScore <= g.oppScore && g.teamBox && g.oppBox);
+      const aggWL = (list) => {
+        const gp = list.length;
+        if (!gp) return null;
+        let pf = 0, pa = 0, fgm = 0, fga = 0, tpm = 0, tpa = 0, oFgm = 0, oFga = 0, oTpm = 0, oTpa = 0, reb = 0, oReb = 0, ast = 0, to = 0, min = 0;
+        list.forEach(g => {
+          pf += g.stmuScore; pa += g.oppScore;
+          const tb = g.teamBox, ob = g.oppBox;
+          fgm += tb.fgm; fga += tb.fga; tpm += tb.tpm; tpa += tb.tpa;
+          oFgm += ob.fgm; oFga += ob.fga; oTpm += ob.tpm; oTpa += ob.tpa;
+          reb += tb.reb; oReb += ob.reb; ast += tb.ast; to += tb.to; min += tb.min || 40;
+        });
+        return {
+          gp,
+          ppg: pf / gp, oppg: pa / gp,
+          fg: fga > 0 ? fgm / fga * 100 : 0,
+          oppFg: oFga > 0 ? oFgm / oFga * 100 : 0,
+          tp: tpa > 0 ? tpm / tpa * 100 : 0,
+          oppTp: oTpa > 0 ? oTpm / oTpa * 100 : 0,
+          rebMargin: (reb - oReb) / gp,
+          toPg: to / gp,
+          astTo: to > 0 ? ast / to : 0,
+          pace: min > 0 ? fga / min : 0
+        };
+      };
+      const wA = aggWL(wins), lA = aggWL(losses);
+      document.getElementById('win-loss-summary-badge').textContent = `${wins.length} Wins vs. ${losses.length} Losses`;
+      if (wA && lA) {
+        const fmtDiff = (v, unit = '') => `${v >= 0 ? '+' : ''}${v.toFixed(1)}${unit}`;
+        const rows = [
+          { name: 'Points Per Game (PPG)', w: wA.ppg.toFixed(1), l: lA.ppg.toFixed(1), d: fmtDiff(wA.ppg - lA.ppg) },
+          { name: 'Points Allowed (OPP PPG)', w: wA.oppg.toFixed(1), l: lA.oppg.toFixed(1), d: fmtDiff(wA.oppg - lA.oppg) },
+          { name: 'Team FG%', w: wA.fg.toFixed(1) + '%', l: lA.fg.toFixed(1) + '%', d: fmtDiff(wA.fg - lA.fg, '%') },
+          { name: 'Opponent FG%', w: wA.oppFg.toFixed(1) + '%', l: lA.oppFg.toFixed(1) + '%', d: fmtDiff(wA.oppFg - lA.oppFg, '%') },
+          { name: 'Opponent 3PT%', w: wA.oppTp.toFixed(1) + '%', l: lA.oppTp.toFixed(1) + '%', d: fmtDiff(wA.oppTp - lA.oppTp, '%') },
+          { name: 'Rebound Margin / Game', w: fmtDiff(wA.rebMargin), l: fmtDiff(lA.rebMargin), d: fmtDiff(wA.rebMargin - lA.rebMargin) },
+          { name: 'Turnovers / Game', w: wA.toPg.toFixed(1), l: lA.toPg.toFixed(1), d: fmtDiff(wA.toPg - lA.toPg) },
+          { name: 'Assist / Turnover Ratio', w: wA.astTo.toFixed(2), l: lA.astTo.toFixed(2), d: `${(wA.astTo - lA.astTo) >= 0 ? '+' : ''}${(wA.astTo - lA.astTo).toFixed(2)}` },
+          { name: 'Pace (FGA / Min)', w: wA.pace.toFixed(2), l: lA.pace.toFixed(2), d: `${(wA.pace - lA.pace) >= 0 ? '+' : ''}${(wA.pace - lA.pace).toFixed(2)}` }
+        ];
+        document.getElementById('win-loss-diff-body').innerHTML = rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-slate-800">${r.name}</td>
+            <td class="px-3 py-2 text-center font-bold text-emerald-700">${r.w}</td>
+            <td class="px-3 py-2 text-center font-bold text-rose-700">${r.l}</td>
+            <td class="px-3 py-2 text-center font-extrabold text-rattler-navy">${r.d}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('win-threshold-games').innerHTML = boxGames.map(g => {
+        const win = g.stmuScore > g.oppScore;
+        const tb = g.teamBox, ob = g.oppBox;
+        const f1 = (ob.fgm / ob.fga * 100) < 42;
+        const f2 = (tb.fgm / tb.fga * 100) >= 46;
+        const f3 = (tb.reb - ob.reb) >= 10;
+        const f4 = (tb.to > 0 ? tb.ast / tb.to : 0) >= 1.0;
+        const score = [f1, f2, f3, f4].filter(Boolean).length;
+        return `
+          <div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200">
+            <span class="font-semibold text-slate-800">${g.displayDate.split(' (')[0]} ${g.opponent} <span class="${win ? 'text-emerald-700' : 'text-rose-700'} font-bold">(${win ? 'W' : 'L'})</span></span>
+            <span class="px-2 py-0.5 rounded font-extrabold ${score >= 3 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${score} / 4 Factors</span>
+          </div>
+        `;
+      }).join('');
+
+      const clarkeWins = wins.filter(g => g.clarke && g.clarke.played);
+      const clarkeLosses = losses.filter(g => g.clarke && g.clarke.played);
+      document.getElementById('player-win-loss-note').innerHTML = `
+        <p><strong>Ayden Clarke (#32):</strong> Appeared in <strong>${clarkeWins.length}</strong> win (${clarkeWins.map(g => `${g.clarke.min}m, ${g.clarke.pts}p, ${g.clarke.oreb + g.clarke.dreb}r`).join('; ') || 'none'}) and <strong>${clarkeLosses.length}</strong> loss (${clarkeLosses.map(g => `${g.clarke.min}m, ${g.clarke.pts}p, ${g.clarke.ast}a`).join('; ') || 'none'}). With only ${clarkeWins.length + clarkeLosses.length} total appearances (6 min), the sample is too small to establish an individual win-vs-loss trend yet.</p>
+        <p><strong>Team Frontcourt Trend:</strong> In St. Mary's two wins, interior scoring and rebounding anchored the surge—<strong>KD Davis</strong> posted 12 rebounds vs. Texas Lutheran and 20 pts / 10 reb at Sul Ross State, while <strong>Paora Winitana</strong> added 18 pts vs. TLU and 9 pts / 10 reb / 4 ast at Sul Ross.</p>
+      `;
+
+      // Render Pace & FG% Charts
+      const pCtx = document.getElementById('paceChart').getContext('2d');
+      if (paceChartInstance) paceChartInstance.destroy();
+      paceChartInstance = new Chart(pCtx, {
+        type: 'line',
+        data: {
+          labels: boxGames.map(g => g.displayDate.split(' (')[0]),
+          datasets: [
+            { label: "St. Mary's FGA/min", data: boxGames.map(g => Number((g.teamBox.fga / (g.teamBox.min || 40)).toFixed(2))), borderColor: '#004C97', backgroundColor: '#004C97', tension: 0.25 },
+            { label: 'Opponent FGA/min', data: boxGames.map(g => Number((g.oppBox.fga / (g.oppBox.min || 40)).toFixed(2))), borderColor: '#D4A024', backgroundColor: '#F2C75C', tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { suggestedMin: 1.0, suggestedMax: 1.8, grid: { color: '#E2E8F0' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      const fgCtx = document.getElementById('fgPctChart').getContext('2d');
+      if (fgPctChartInstance) fgPctChartInstance.destroy();
+      fgPctChartInstance = new Chart(fgCtx, {
+        type: 'bar',
+        data: {
+          labels: boxGames.map(g => g.displayDate.split(' (')[0]),
+          datasets: [
+            { label: "St. Mary's FG%", data: boxGames.map(g => Number((g.teamBox.fgm / g.teamBox.fga * 100).toFixed(1))), backgroundColor: '#004C97', borderRadius: 5 },
+            { label: 'Opponent FG%', data: boxGames.map(g => Number((g.oppBox.fgm / g.oppBox.fga * 100).toFixed(1))), backgroundColor: '#F2C75C', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 75, grid: { color: '#E2E8F0' } }, x: { grid: { display: false } } }
+        }
+      });
+    }
+
+    function pearsonR(xs, ys) {
+      const n = xs.length;
+      if (n < 2) return 0;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0, dx2 = 0, dy2 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = xs[i] - mx, dy = ys[i] - my;
+        num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+      }
+      const den = Math.sqrt(dx2 * dy2);
+      return den > 0 ? num / den : 0;
+    }
+
+    function meanStd(arr) {
+      const n = arr.length;
+      if (!n) return { mean: 0, std: 0 };
+      const mean = arr.reduce((a, b) => a + b, 0) / n;
+      const variance = n > 1 ? arr.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1) : 0;
+      return { mean, std: Math.sqrt(variance) };
+    }
+
+    function renderLab() {
+      const boxGames = games.filter(g => g.status === 'Final' && g.stmuScore !== null && g.oppScore !== null && g.teamBox && g.oppBox);
+      document.getElementById('lab-sample-note').textContent = `n = ${boxGames.length} completed games (small-sample analytics)`;
+
+      const metrics = boxGames.map(g => {
+        const tb = g.teamBox, ob = g.oppBox;
+        const oreb = tb.oreb ?? Math.round(tb.reb * 0.3);
+        const poss = tb.fga - oreb + tb.to + 0.44 * tb.fta;
+        const ortg = poss > 0 ? (g.stmuScore / poss) * 100 : 0;
+        const efg = tb.fga > 0 ? ((tb.fgm + 0.5 * tb.tpm) / tb.fga) * 100 : 0;
+        const tsDen = 2 * (tb.fga + 0.44 * tb.fta);
+        const ts = tsDen > 0 ? (g.stmuScore / tsDen) * 100 : 0;
+        const tovDen = tb.fga + 0.44 * tb.fta + tb.to;
+        const tovPct = tovDen > 0 ? (tb.to / tovDen) * 100 : 0;
+        const ftr = tb.fga > 0 ? (tb.fta / tb.fga) * 100 : 0;
+        const margin = g.stmuScore - g.oppScore;
+        const oppFg = ob.fga > 0 ? (ob.fgm / ob.fga) * 100 : 0;
+        const rebMargin = tb.reb - ob.reb;
+        const pace = tb.fga / (tb.min || 40);
+        return { g, poss, ortg, efg, ts, tovPct, ftr, margin, oppFg, rebMargin, pace, fgPct: tb.fga > 0 ? (tb.fgm / tb.fga) * 100 : 0 };
+      });
+
+      const marginStats = meanStd(metrics.map(m => m.margin));
+      const efgStats = meanStd(metrics.map(m => m.efg));
+      const tsStats = meanStd(metrics.map(m => m.ts));
+      const ortgStats = meanStd(metrics.map(m => m.ortg));
+      const tovStats = meanStd(metrics.map(m => m.tovPct));
+      const possStats = meanStd(metrics.map(m => m.poss));
+
+      const kpis = [
+        { label: 'Effective FG%', val: efgStats.mean.toFixed(1) + '%', sub: 'Weights 3PM at 1.5x', accent: 'border-rattler-blue' },
+        { label: 'True Shooting%', val: tsStats.mean.toFixed(1) + '%', sub: 'FG + 3PT + FT Return', accent: 'border-rattler-gold' },
+        { label: 'Offensive Rtg', val: ortgStats.mean.toFixed(1), sub: 'Pts per 100 Poss', accent: 'border-rattler-blue' },
+        { label: 'Turnover Rate', val: tovStats.mean.toFixed(1) + '%', sub: 'Possession Shrinkage', accent: 'border-rose-500' },
+        { label: 'Avg Possessions', val: possStats.mean.toFixed(1), sub: 'Per 40-Min Game', accent: 'border-slate-400' },
+        { label: 'Margin Std Dev', val: '±' + marginStats.std.toFixed(1), sub: `Mean: ${(marginStats.mean >= 0 ? '+' : '') + marginStats.mean.toFixed(1)}`, accent: 'border-rattler-gold' }
+      ];
+      document.getElementById('lab-kpi-grid').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-xl border border-slate-200 border-t-4 ${k.accent} p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${k.label}</div>
+          <div class="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">${k.val}</div>
+          <div class="mt-0.5 text-xs text-slate-500">${k.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('lab-ledger-body').innerHTML = metrics.map(m => {
+        const win = m.margin > 0;
+        const z = marginStats.std > 0 ? (m.margin - marginStats.mean) / marginStats.std : 0;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-semibold text-slate-900">${m.g.displayDate.split(' (')[0]} ${m.g.opponent} <span class="${win ? 'text-emerald-700' : 'text-rose-700'} font-bold">(${win ? 'W' : 'L'})</span></td>
+            <td class="px-2.5 py-2.5 text-center">${m.poss.toFixed(1)}</td>
+            <td class="px-2.5 py-2.5 text-center font-bold text-rattler-navy">${m.ortg.toFixed(1)}</td>
+            <td class="px-2.5 py-2.5 text-center">${m.efg.toFixed(1)}%</td>
+            <td class="px-2.5 py-2.5 text-center font-bold">${m.ts.toFixed(1)}%</td>
+            <td class="px-2.5 py-2.5 text-center">${m.tovPct.toFixed(1)}%</td>
+            <td class="px-2.5 py-2.5 text-center">${m.ftr.toFixed(1)}%</td>
+            <td class="px-2.5 py-2.5 text-center font-bold ${z >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${z >= 0 ? '+' : ''}${z.toFixed(2)}σ</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Ayden Clarke Accounting Audit & Per-40
+      const cs = computeClarkeStats();
+      const assets = cs.pts + cs.reb + cs.ast + cs.stl + cs.blk;
+      const liabilities = (cs.fga - cs.fgm) + (cs.fta - cs.ftm) + cs.to;
+      const netVal = assets - liabilities;
+      const per40 = (v) => cs.min > 0 ? (v / cs.min * 40).toFixed(1) : '0.0';
+      const clarkeTs = (cs.fga + 0.44 * cs.fta) > 0 ? (cs.pts / (2 * (cs.fga + 0.44 * cs.fta)) * 100).toFixed(1) : '0.0';
+      document.getElementById('lab-clarke-audit').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5 tabular-nums">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] font-bold text-emerald-800 uppercase">Assets (Positive)</div>
+            <div class="text-xl font-extrabold text-emerald-900 mt-0.5">+${assets}</div>
+            <div class="text-[11px] text-emerald-700">PTS+REB+AST+STL+BLK</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-[11px] font-bold text-rose-800 uppercase">Liabilities (Cost)</div>
+            <div class="text-xl font-extrabold text-rose-900 mt-0.5">-${liabilities}</div>
+            <div class="text-[11px] text-rose-700">Missed Shots + TO</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-rattler-goldLight border border-rattler-gold/60 flex items-center justify-between tabular-nums">
+          <div>
+            <div class="text-[11px] font-bold uppercase text-rattler-navy">Net Box Equity (Assets − Liab.)</div>
+            <div class="text-xs text-slate-600">True Shooting: <strong>${clarkeTs}%</strong> (${cs.min} total min)</div>
+          </div>
+          <div class="text-2xl font-black text-rattler-navy">${netVal >= 0 ? '+' : ''}${netVal}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 tabular-nums">
+          <div class="font-bold text-rattler-navy">Per-40-Minute Normalized Rates</div>
+          <div class="flex justify-between"><span>Points / 40:</span><strong>${per40(cs.pts)}</strong></div>
+          <div class="flex justify-between"><span>Rebounds / 40:</span><strong>${per40(cs.reb)}</strong></div>
+          <div class="flex justify-between"><span>Assists / 40:</span><strong>${per40(cs.ast)}</strong></div>
+          <p class="text-[11px] text-slate-500 pt-1">Data Analytics Lesson: Per-40 rates amplify noise when MIN = ${cs.min}; confidence widens as sample size grows.</p>
+        </div>
+      `;
+
+      // Pearson Correlation Chart
+      const margins = metrics.map(m => m.margin);
+      const corrItems = [
+        { label: 'Team FG%', r: pearsonR(metrics.map(m => m.fgPct), margins) },
+        { label: 'Rebound Margin', r: pearsonR(metrics.map(m => m.rebMargin), margins) },
+        { label: 'Team TS%', r: pearsonR(metrics.map(m => m.ts), margins) },
+        { label: 'Pace (FGA/min)', r: pearsonR(metrics.map(m => m.pace), margins) },
+        { label: 'Turnover Rate (TOV%)', r: pearsonR(metrics.map(m => m.tovPct), margins) },
+        { label: 'Opponent FG%', r: pearsonR(metrics.map(m => m.oppFg), margins) }
+      ];
+      const cCtx = document.getElementById('corrChart').getContext('2d');
+      if (corrChartInstance) corrChartInstance.destroy();
+      corrChartInstance = new Chart(cCtx, {
+        type: 'bar',
+        data: {
+          labels: corrItems.map(c => c.label),
+          datasets: [{
+            label: 'Correlation (r) with Margin',
+            data: corrItems.map(c => Number(c.r.toFixed(2))),
+            backgroundColor: corrItems.map(c => c.r >= 0 ? '#004C97' : '#D4A024'),
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { min: -1, max: 1, grid: { color: '#E2E8F0' } }, y: { grid: { display: false } } }
+        }
+      });
+
+      // Variance Grid
+      const ppgStats = meanStd(metrics.map(m => m.g.stmuScore));
+      const oppgStats = meanStd(metrics.map(m => m.g.oppScore));
+      const vCards = [
+        { label: 'StMU PPG', mean: ppgStats.mean.toFixed(1), std: '±' + ppgStats.std.toFixed(1) },
+        { label: 'Opp PPG', mean: oppgStats.mean.toFixed(1), std: '±' + oppgStats.std.toFixed(1) },
+        { label: 'Team eFG%', mean: efgStats.mean.toFixed(1) + '%', std: '±' + efgStats.std.toFixed(1) + '%' },
+        { label: 'Possessions', mean: possStats.mean.toFixed(1), std: '±' + possStats.std.toFixed(1) }
+      ];
+      document.getElementById('lab-variance-grid').innerHTML = vCards.map(v => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-500 uppercase text-[11px]">${v.label}</div>
+          <div class="text-lg font-extrabold text-rattler-navy mt-1">μ = ${v.mean}</div>
+          <div class="text-xs text-slate-600">Std Dev s = ${v.std}</div>
+        </div>
+      `).join('');
+
+      initSimulatorDefaults(tsStats.mean, possStats.mean, tovStats.mean, oppgStats.mean);
+    }
+
+    function initSimulatorDefaults(ts, poss, tov, opp) {
+      const sTs = document.getElementById('sim-ts');
+      const sPoss = document.getElementById('sim-poss');
+      const sTov = document.getElementById('sim-tov');
+      const sOpp = document.getElementById('sim-opp');
+      if (!sTs.dataset.initialized) {
+        sTs.value = ts.toFixed(1);
+        sPoss.value = Math.round(poss);
+        sTov.value = tov.toFixed(1);
+        sOpp.value = Math.round(opp);
+        sTs.dataset.initialized = '1';
+      }
+      updateSimulator();
+    }
+
+    function updateSimulator() {
+      const ts = Number(document.getElementById('sim-ts').value);
+      const poss = Number(document.getElementById('sim-poss').value);
+      const tov = Number(document.getElementById('sim-tov').value);
+      const opp = Number(document.getElementById('sim-opp').value);
+      document.getElementById('sim-ts-val').textContent = ts.toFixed(1) + '%';
+      document.getElementById('sim-poss-val').textContent = poss;
+      document.getElementById('sim-tov-val').textContent = tov.toFixed(1) + '%';
+      document.getElementById('sim-opp-val').textContent = opp + ' pts';
+
+      // Shooting possessions = poss * (1 - tov/100); Points = 2 * ShootingPoss * (ts/100)
+      const projPts = 2 * poss * (1 - tov / 100) * (ts / 100);
+      const projMargin = projPts - opp;
+      document.getElementById('sim-output').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold text-slate-500 uppercase">Proj. StMU Pts</div>
+          <div class="text-xl font-extrabold text-rattler-blue">${projPts.toFixed(1)}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold text-slate-500 uppercase">Opp Allowed</div>
+          <div class="text-xl font-extrabold text-slate-800">${opp.toFixed(1)}</div>
+        </div>
+        <div class="p-2.5 rounded-xl ${projMargin >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border">
+          <div class="text-[11px] font-bold text-slate-500 uppercase">Proj. Margin</div>
+          <div class="text-xl font-extrabold ${projMargin >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${projMargin >= 0 ? '+' : ''}${projMargin.toFixed(1)}</div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderOverview();
+      renderSchedule();
+      renderClarkeTab();
+      renderAnalytics();
+      renderLab();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.tab === tab ? 'true' : 'false');
+      });
+      ['overview', 'schedule', 'clarke', 'analytics', 'lab', 'links'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'overview') renderOverview();
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'lab') renderLab();
+    }
+
+    function openEditModal(gameId) {
+      const sel = document.getElementById('select-game-id');
+      sel.innerHTML = games.map(g => `<option value="${g.id}">${g.displayDate} — ${g.siteType === 'Away' ? '@' : 'vs'} ${g.opponent} (${g.status})</option>`).join('');
+      const targetId = gameId || (games.find(g => g.status === 'Upcoming') || games[0]).id;
+      sel.value = targetId;
+      populateModalFields(targetId);
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function populateModalFields(gameId) {
+      const g = games.find(x => x.id === gameId);
+      if (!g) return;
+      document.getElementById('modal-subtitle').textContent = `${g.displayDate} • ${g.venue}, ${g.city}`;
+      document.getElementById('input-status').value = g.status;
+      document.getElementById('input-stmu-score').value = g.stmuScore !== null ? g.stmuScore : '';
+      document.getElementById('input-opp-score').value = g.oppScore !== null ? g.oppScore : '';
+      const c = g.clarke || emptyClarke();
+      document.getElementById('input-clarke-played').checked = !!c.played;
+      ['min','pts','fgm','fga','tpm','tpa','ftm','fta','oreb','dreb','ast','to','stl','blk','pf'].forEach(k => {
+        document.getElementById(`c-${k}`).value = c[k] ?? 0;
+      });
+      toggleClarkeFields();
+    }
+
+    function toggleClarkeFields() {
+      const played = document.getElementById('input-clarke-played').checked;
+      document.getElementById('clarke-fields-grid').classList.toggle('opacity-40', !played);
+      document.querySelectorAll('#clarke-fields-grid input').forEach(inp => { inp.disabled = !played; });
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('schedule-filter-pills').addEventListener('click', e => {
+      const btn = e.target.closest('.sched-filter');
+      if (!btn) return;
+      scheduleFilter = btn.dataset.filter;
+      document.querySelectorAll('.sched-filter').forEach(b => {
+        const active = b.dataset.filter === scheduleFilter;
+        b.className = active
+          ? 'sched-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-rattler-blue text-white cursor-pointer'
+          : 'sched-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      });
+      renderSchedule();
+    });
+
+    document.getElementById('schedule-search').addEventListener('input', e => {
+      scheduleQuery = e.target.value;
+      renderSchedule();
+    });
+
+    document.addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-edit-game]');
+      if (editBtn) {
+        openEditModal(editBtn.dataset.editGame);
+        return;
+      }
+      if (e.target.id === 'btn-view-full-schedule') switchTab('schedule');
+      if (e.target.id === 'btn-goto-clarke') switchTab('clarke');
+    });
+
+    document.getElementById('btn-open-quick-log').addEventListener('click', () => openEditModal());
+    document.getElementById('btn-close-modal').addEventListener('click', () => document.getElementById('edit-modal').classList.add('hidden'));
+    document.getElementById('btn-cancel-modal').addEventListener('click', () => document.getElementById('edit-modal').classList.add('hidden'));
+    document.getElementById('select-game-id').addEventListener('change', e => populateModalFields(e.target.value));
+    document.getElementById('input-clarke-played').addEventListener('change', toggleClarkeFields);
+
+    document.getElementById('edit-game-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('select-game-id').value;
+      const g = games.find(x => x.id === id);
+      if (!g) return;
+      const status = document.getElementById('input-status').value;
+      const stmuVal = document.getElementById('input-stmu-score').value;
+      const oppVal = document.getElementById('input-opp-score').value;
+      g.status = status;
+      g.stmuScore = status === 'Final' && stmuVal !== '' ? Number(stmuVal) : null;
+      g.oppScore = status === 'Final' && oppVal !== '' ? Number(oppVal) : null;
+      const played = document.getElementById('input-clarke-played').checked;
+      const clarkeObj = emptyClarke();
+      clarkeObj.played = played;
+      if (played) {
+        ['min','pts','fgm','fga','tpm','tpa','ftm','fta','oreb','dreb','ast','to','stl','blk','pf'].forEach(k => {
+          clarkeObj[k] = Math.max(0, Number(document.getElementById(`c-${k}`).value) || 0);
+        });
+      }
+      g.clarke = clarkeObj;
+      saveGames();
+      renderAll();
+      document.getElementById('edit-modal').classList.add('hidden');
+      showToast(`Saved update for ${g.opponent}`);
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(games, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'stmu_rattlers_2026_27_tracker.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported 2026–27 tracker JSON');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            games = parsed;
+            saveGames();
+            renderAll();
+            showToast('Imported tracker backup successfully');
+          }
+        } catch (err) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      games = cloneBaseline();
+      saveGames();
+      renderAll();
+      document.getElementById('reset-modal').classList.add('hidden');
+      showToast('Restored verified baseline data');
+    });
+
+    ['sim-ts', 'sim-poss', 'sim-tov', 'sim-opp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateSimulator);
+    });
+    document.getElementById('btn-reset-sim').addEventListener('click', () => {
+      delete document.getElementById('sim-ts').dataset.initialized;
+      renderLab();
+    });
+
+    async function initTracker() {
+      const localGames = loadLocalGames();
+      try {
+        const res = await fetch(`data/games.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const fetched = await res.json();
+        if (Array.isArray(fetched) && fetched.length > 0) {
+          baselineGames = fetched;
+          games = mergeWithBaseline(localGames, baselineGames);
+          renderAll();
+          return;
+        }
+      } catch (err) {
+        console.warn('Failed to fetch data/games.json, falling back to localStorage:', err);
+      }
+      if (localGames) {
+        baselineGames = JSON.parse(JSON.stringify(localGames));
+        games = localGames;
+        renderAll();
+        showToast('Loaded cached local data');
+      } else {
+        showToast('Unable to load season data');
+      }
+    }
+
+    initTracker();
+  </script>
+</body>
+</html>

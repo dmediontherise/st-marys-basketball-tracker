@@ -1,0 +1,114 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import update_stats  # noqa: E402
+
+SAMPLE_SCHEDULE_HTML = """
+<ul>
+  <li class="sidearm-schedule-game sidearm-schedule-game-completed">
+    <div class="sidearm-schedule-game-opponent-date"><span>Dec 5 (Sat)</span></div>
+    <div class="sidearm-schedule-game-opponent-name">Western New Mexico</div>
+    <a href="/sports/mens-basketball/stats/2026-27/western-new-mexico/boxscore/8629">Box Score</a>
+  </li>
+</ul>
+"""
+
+SAMPLE_BOXSCORE_HTML = """
+<table>
+  <caption>Western New Mexico 61</caption>
+  <thead>
+    <tr>
+      <th>##</th><th>Player</th><th>GS</th><th>MIN</th><th>FG</th><th>3PT</th><th>FT</th>
+      <th>ORB-DRB</th><th>REB</th><th>PF</th><th>A</th><th>TO</th><th>BLK</th><th>STL</th><th>PTS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>TM</td><td>TEAM</td><td></td><td>0</td><td>0-0</td><td>0-0</td><td>0-0</td><td>1-2</td><td>3</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td></td><td>Totals</td><td>-</td><td>200</td><td>22-55</td><td>6-19</td><td>11-15</td><td>8-22</td><td>30</td><td>18</td><td>10</td><td>14</td><td>2</td><td>5</td><td>61</td></tr>
+  </tbody>
+</table>
+<table>
+  <caption>St. Mary's (TX) 74</caption>
+  <thead>
+    <tr>
+      <th>##</th><th>Player</th><th>GS</th><th>MIN</th><th>FG</th><th>3PT</th><th>FT</th>
+      <th>ORB-DRB</th><th>REB</th><th>PF</th><th>A</th><th>TO</th><th>BLK</th><th>STL</th><th>PTS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>32</td><td>Clarke, Ayden</td><td></td><td>12</td><td>2-4</td><td>1-2</td><td>2-2</td><td>1-3</td><td>4</td><td>1</td><td>2</td><td>1</td><td>0</td><td>1</td><td>7</td></tr>
+    <tr><td></td><td>Totals</td><td>-</td><td>200</td><td>27-58</td><td>8-20</td><td>12-16</td><td>10-25</td><td>35</td><td>14</td><td>15</td><td>9</td><td>3</td><td>7</td><td>74</td></tr>
+  </tbody>
+</table>
+"""
+
+
+class UpdateStatsTests(unittest.TestCase):
+    def test_parse_schedule(self):
+        entries = update_stats.parse_schedule(SAMPLE_SCHEDULE_HTML)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["displayDate"], "Dec 5 (Sat)")
+        self.assertEqual(entries[0]["opponent"], "Western New Mexico")
+        self.assertEqual(
+            entries[0]["boxScoreUrl"],
+            "https://rattlerathletics.com/sports/mens-basketball/stats/2026-27/western-new-mexico/boxscore/8629",
+        )
+
+    def test_parse_boxscore_with_clarke(self):
+        parsed = update_stats.parse_boxscore(SAMPLE_BOXSCORE_HTML)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["stmuScore"], 74)
+        self.assertEqual(parsed["oppScore"], 61)
+        self.assertEqual(parsed["teamBox"]["oreb"], 10)
+        self.assertEqual(parsed["teamBox"]["fgm"], 27)
+        self.assertEqual(parsed["oppBox"]["fga"], 55)
+        self.assertTrue(parsed["clarke"]["played"])
+        self.assertEqual(parsed["clarke"]["pts"], 7)
+        self.assertEqual(parsed["clarke"]["dreb"], 3)
+
+    def test_update_games_file_writes_only_when_changed(self):
+        games = [
+            {
+                "id": "g7",
+                "date": "2026-12-05",
+                "displayDate": "Dec 5 (Sat)",
+                "time": "3:00 PM CT",
+                "opponent": "Western New Mexico",
+                "status": "Upcoming",
+                "stmuScore": None,
+                "oppScore": None,
+                "boxScoreUrl": "",
+                "clarke": update_stats.empty_clarke(),
+            }
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "games.json"
+            path.write_text(json.dumps(games, indent=2) + "\n", encoding="utf-8")
+
+            sched_resp = MagicMock(text=SAMPLE_SCHEDULE_HTML)
+            box_resp = MagicMock(text=SAMPLE_BOXSCORE_HTML)
+
+            with patch.object(update_stats.requests, "get", side_effect=[sched_resp, box_resp]):
+                changed = update_stats.update_games_file(path)
+
+            self.assertTrue(changed)
+            updated = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(updated[0]["status"], "Final")
+            self.assertEqual(updated[0]["stmuScore"], 74)
+            self.assertEqual(updated[0]["oppScore"], 61)
+            self.assertTrue(updated[0]["clarke"]["played"])
+
+            # Second run with same data should detect no changes
+            sched_resp2 = MagicMock(text=SAMPLE_SCHEDULE_HTML)
+            with patch.object(update_stats.requests, "get", return_value=sched_resp2):
+                changed_again = update_stats.update_games_file(path)
+            self.assertFalse(changed_again)
+
+
+if __name__ == "__main__":
+    unittest.main()

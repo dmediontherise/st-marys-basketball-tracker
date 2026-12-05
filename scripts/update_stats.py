@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Fetch completed 2026-27 St. Mary's Men's Basketball games and update data/games.json."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+from urllib.parse import urljoin
+
+import requests
+from bs4 import BeautifulSoup, Tag
+
+SCHEDULE_URL = "https://rattlerathletics.com/sports/mens-basketball/schedule/2026-27"
+BASE_URL = "https://rattlerathletics.com"
+DEFAULT_GAMES_PATH = Path(__file__).resolve().parent.parent / "data" / "games.json"
+REQUEST_TIMEOUT = 20
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; StMU-Rattlers-Tracker/1.0; +https://rattlerathletics.com)"
+}
+
+
+def empty_clarke() -> dict[str, Any]:
+    return {
+        "played": False,
+        "min": 0,
+        "pts": 0,
+        "fgm": 0,
+        "fga": 0,
+        "tpm": 0,
+        "tpa": 0,
+        "ftm": 0,
+        "fta": 0,
+        "oreb": 0,
+        "dreb": 0,
+        "ast": 0,
+        "to": 0,
+        "stl": 0,
+        "blk": 0,
+        "pf": 0,
+    }
+
+
+def normalize_text(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", value.lower())
+
+
+def normalize_date_prefix(display_date: str) -> str:
+    # "Nov 13 (Fri)" -> "nov13"
+    base = display_date.split("(")[0].strip()
+    return normalize_text(base)
+
+
+def parse_int(value: str, default: int = 0) -> int:
+    cleaned = re.sub(r"[^\d-]", "", value or "")
+    if not cleaned or cleaned == "-":
+        return default
+    return int(cleaned)
+
+
+def parse_pair(value: str) -> tuple[int, int]:
+    match = re.search(r"(\d+)\s*-\s*(\d+)", value or "")
+    if not match:
+        return 0, 0
+    return int(match.group(1)), int(match.group(2))
+
+
+def parse_schedule(html: str) -> list[dict[str, str]]:
+    """Extract completed games with their display date, opponent, and box score URL."""
+    soup = BeautifulSoup(html, "html.parser")
+    results: list[dict[str, str]] = []
+
+    for item in soup.select("li.sidearm-schedule-game"):
+        box_link = item.select_one('a[href*="boxscore"]')
+        classes = item.get("class") or []
+        is_completed = "sidearm-schedule-game-completed" in classes or box_link is not None
+        if not is_completed or not box_link:
+            continue
+
+        date_el = item.select_one(".sidearm-schedule-game-opponent-date span")
+        if not date_el:
+            date_el = item.select_one(".sidearm-schedule-game-opponent-date")
+        display_date = date_el.get_text(" ", strip=True) if date_el else ""
+
+        opp_el = item.select_one(".sidearm-schedule-game-opponent-name")
+        opponent = opp_el.get_text(" ", strip=True) if opp_el else ""
+
+        href = box_link.get("href", "").strip()
+        if not href:
+            continue
+        box_url = urljoin(BASE_URL, href)
+
+        results.append(
+            {
+                "displayDate": display_date,
+                "opponent": opponent,
+                "boxScoreUrl": box_url,
+            }
+        )
+
+    return results
+
+
+def _header_index_map(table: Tag) -> dict[str, int]:
+    headers: list[str] = []
+    thead = table.find("thead")
+    if thead:
+        header_rows = thead.find_all("tr")
+        if header_rows:
+            headers = [th.get_text(" ", strip=True).upper() for th in header_rows[-1].find_all(["th", "td"])]
+    return {h: idx for idx, h in enumerate(headers) if h}
+
+
+def _row_cells(tr: Tag) -> list[str]:
+    return [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
+
+
+def _extract_box_from_table(table: Tag) -> tuple[str, dict[str, int], dict[str, Any] | None]:
+    """Return (team_label, totals_dict, clarke_dict_or_None) from a Sidearm player box table."""
+    caption = table.find("caption")
+    team_label = caption.get_text(" ", strip=True) if caption else ""
+    if not team_label:
+        prev_heading = table.find_previous(["h2", "h3", "h4"])
+        if prev_heading:
+            team_label = prev_heading.get_text(" ", strip=True)
+
+    idx_map = _header_index_map(table)
+
+    def get_col(cells: list[str], name: str, fallback_idx: int) -> str:
+        idx = idx_map.get(name, fallback_idx)
+        return cells[idx] if 0 <= idx < len(cells) else ""
+
+    totals: dict[str, int] = {}
+    clarke: dict[str, Any] | None = None
+
+    tbody = table.find("tbody")
+    rows = tbody.find_all("tr") if tbody else table.find_all("tr")
+    tfoot = table.find("tfoot")
+    if tfoot:
+        rows.extend(tfoot.find_all("tr"))
+
+    for tr in rows:
+        cells = _row_cells(tr)
+        if len(cells) < 10:
+            continue
+        row_text = " ".join(cells)
+
+        if any(c.strip().lower() == "totals" for c in cells[:3]):
+            total_min = parse_int(get_col(cells, "MIN", 3), 200)
+            fgm, fga = parse_pair(get_col(cells, "FG", 4))
+            tpm, tpa = parse_pair(get_col(cells, "3PT", 5))
+            ftm, fta = parse_pair(get_col(cells, "FT", 6))
+            oreb, _dreb = parse_pair(get_col(cells, "ORB-DRB", 7))
+            reb = parse_int(get_col(cells, "REB", 8))
+            pf = parse_int(get_col(cells, "PF", 9))
+            ast = parse_int(get_col(cells, "A", 10))
+            to = parse_int(get_col(cells, "TO", 11))
+            blk = parse_int(get_col(cells, "BLK", 12))
+            stl = parse_int(get_col(cells, "STL", 13))
+            pts = parse_int(get_col(cells, "PTS", 14))
+            totals = {
+                "min": max(40, round(total_min / 5)) if total_min else 40,
+                "oreb": oreb,
+                "fgm": fgm,
+                "fga": fga,
+                "tpm": tpm,
+                "tpa": tpa,
+                "ftm": ftm,
+                "fta": fta,
+                "reb": reb,
+                "ast": ast,
+                "to": to,
+                "stl": stl,
+                "blk": blk,
+                "pf": pf,
+                "pts": pts,
+            }
+            continue
+
+        # Check for Ayden Clarke (#32)
+        jersey = cells[0].strip() if cells else ""
+        if "clarke" in row_text.lower() or (jersey == "32" and "ayden" in row_text.lower()):
+            c_min = parse_int(get_col(cells, "MIN", 3))
+            fgm, fga = parse_pair(get_col(cells, "FG", 4))
+            tpm, tpa = parse_pair(get_col(cells, "3PT", 5))
+            ftm, fta = parse_pair(get_col(cells, "FT", 6))
+            oreb, dreb = parse_pair(get_col(cells, "ORB-DRB", 7))
+            pf = parse_int(get_col(cells, "PF", 9))
+            ast = parse_int(get_col(cells, "A", 10))
+            to = parse_int(get_col(cells, "TO", 11))
+            blk = parse_int(get_col(cells, "BLK", 12))
+            stl = parse_int(get_col(cells, "STL", 13))
+            pts = parse_int(get_col(cells, "PTS", 14))
+            if c_min > 0 or pts > 0 or fga > 0 or fta > 0 or ast > 0 or (oreb + dreb) > 0:
+                clarke = {
+                    "played": True,
+                    "min": c_min,
+                    "pts": pts,
+                    "fgm": fgm,
+                    "fga": fga,
+                    "tpm": tpm,
+                    "tpa": tpa,
+                    "ftm": ftm,
+                    "fta": fta,
+                    "oreb": oreb,
+                    "dreb": dreb,
+                    "ast": ast,
+                    "to": to,
+                    "stl": stl,
+                    "blk": blk,
+                    "pf": pf,
+                }
+
+    return team_label, totals, clarke
+
+
+def parse_boxscore(html: str) -> dict[str, Any] | None:
+    """Parse a Sidearm Sports box score page into scores, teamBox, oppBox, and clarke."""
+    soup = BeautifulSoup(html, "html.parser")
+    box_tables: list[tuple[str, dict[str, int], dict[str, Any] | None]] = []
+
+    for table in soup.find_all("table"):
+        text = table.get_text(" ", strip=True)
+        if "Player" in text and "Totals" in text and "FG" in text and "PTS" in text:
+            label, totals, clarke = _extract_box_from_table(table)
+            if totals:
+                box_tables.append((label, totals, clarke))
+
+    if len(box_tables) < 2:
+        return None
+
+    stmu_entry = None
+    opp_entry = None
+    for entry in box_tables:
+        label_lower = entry[0].lower()
+        if "st. mary" in label_lower or "smu-tx" in label_lower or "stmu" in label_lower:
+            stmu_entry = entry
+        else:
+            opp_entry = entry
+
+    if not stmu_entry or not opp_entry:
+        return None
+
+    _stmu_label, stmu_totals, clarke = stmu_entry
+    _opp_label, opp_totals, _ = opp_entry
+
+    stmu_score = stmu_totals["pts"]
+    opp_score = opp_totals["pts"]
+
+    team_box = {
+        k: stmu_totals[k]
+        for k in ("min", "oreb", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "reb", "ast", "to", "stl", "blk", "pf")
+    }
+    opp_box = {
+        k: opp_totals[k]
+        for k in ("min", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "reb", "ast", "to", "stl", "blk", "pf")
+    }
+
+    return {
+        "stmuScore": stmu_score,
+        "oppScore": opp_score,
+        "teamBox": team_box,
+        "oppBox": opp_box,
+        "clarke": clarke if clarke is not None else empty_clarke(),
+    }
+
+
+def match_schedule_game(game: dict[str, Any], schedule_entries: list[dict[str, str]]) -> dict[str, str] | None:
+    game_date = normalize_date_prefix(game.get("displayDate", ""))
+    game_opp = normalize_text(game.get("opponent", ""))
+
+    for entry in schedule_entries:
+        entry_date = normalize_date_prefix(entry.get("displayDate", ""))
+        entry_opp = normalize_text(entry.get("opponent", ""))
+        if game_date and entry_date == game_date:
+            if not game_opp or game_opp in entry_opp or entry_opp in game_opp:
+                return entry
+    return None
+
+
+def update_games_file(games_path: Path = DEFAULT_GAMES_PATH) -> bool:
+    """Fetch schedule and new box scores; return True if games.json was modified."""
+    original_raw = games_path.read_text(encoding="utf-8")
+    games: list[dict[str, Any]] = json.loads(original_raw)
+
+    resp = requests.get(SCHEDULE_URL, headers=HEADERS, timeout=REQUEST_TIMEOUT)
+    resp.raise_for_status()
+    schedule_entries = parse_schedule(resp.text)
+
+    updated_count = 0
+    for game in games:
+        needs_update = (
+            game.get("status") != "Final"
+            or not game.get("teamBox")
+            or not game.get("oppBox")
+        )
+        if not needs_update:
+            continue
+
+        matched = match_schedule_game(game, schedule_entries)
+        box_url = (matched or {}).get("boxScoreUrl") or game.get("boxScoreUrl")
+        if not box_url:
+            continue
+
+        box_resp = requests.get(box_url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
+        box_resp.raise_for_status()
+        parsed = parse_boxscore(box_resp.text)
+        if not parsed:
+            continue
+
+        game["status"] = "Final"
+        game["time"] = "Final"
+        game["stmuScore"] = parsed["stmuScore"]
+        game["oppScore"] = parsed["oppScore"]
+        game["boxScoreUrl"] = box_url
+        game["teamBox"] = parsed["teamBox"]
+        game["oppBox"] = parsed["oppBox"]
+        game["clarke"] = parsed["clarke"]
+        updated_count += 1
+        print(f"Updated {game['id']} ({game['displayDate']} vs {game['opponent']}): {parsed['stmuScore']}-{parsed['oppScore']}")
+
+    new_raw = json.dumps(games, indent=2) + "\n"
+    if new_raw != original_raw:
+        games_path.write_text(new_raw, encoding="utf-8")
+        print(f"Saved {updated_count} updated game(s) to {games_path}")
+        return True
+
+    print("No new completed game data detected.")
+    return False
+
+
+if __name__ == "__main__":
+    try:
+        update_games_file()
+    except Exception as exc:
+        print(f"Error updating stats: {exc}", file=sys.stderr)
+        sys.exit(1)
