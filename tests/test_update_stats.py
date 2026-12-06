@@ -71,6 +71,36 @@ class UpdateStatsTests(unittest.TestCase):
         self.assertTrue(parsed["clarke"]["played"])
         self.assertEqual(parsed["clarke"]["pts"], 7)
         self.assertEqual(parsed["clarke"]["dreb"], 3)
+        # Every StMU player line is kept (TEAM / Totals rows are not players)
+        self.assertEqual(len(parsed["players"]), 1)
+        p = parsed["players"][0]
+        self.assertEqual(p["name"], "Ayden Clarke")
+        self.assertEqual(p["jersey"], "32")
+        self.assertEqual((p["pts"], p["reb"], p["ast"], p["stl"], p["blk"], p["to"], p["pf"]), (7, 4, 2, 1, 0, 1, 1))
+
+    def test_display_name(self):
+        self.assertEqual(update_stats.display_name("Jones, Lawyer"), "Lawyer Jones")
+        self.assertEqual(update_stats.display_name("*Winitana,  Paora"), "Paora Winitana")
+        self.assertEqual(update_stats.display_name("KD Davis"), "KD Davis")
+
+    def test_final_game_without_players_is_backfilled(self):
+        g = {
+            "id": "g7", "date": "2026-12-05", "displayDate": "Dec 5 (Sat)", "time": "Final",
+            "opponent": "Western New Mexico", "status": "Final", "stmuScore": 74, "oppScore": 61,
+            "boxScoreUrl": "", "teamBox": {"fga": 1}, "oppBox": {"fga": 1},
+            "clarke": update_stats.empty_clarke(),
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "games.json"
+            path.write_text(json.dumps([g], indent=2) + "\n", encoding="utf-8")
+            with patch.object(update_stats.requests, "get",
+                              side_effect=[MagicMock(text=SAMPLE_SCHEDULE_HTML), MagicMock(text=SAMPLE_BOXSCORE_HTML)]):
+                self.assertTrue(update_stats.update_games_file(path, today=date(2026, 12, 6)))
+            updated = json.loads(path.read_text(encoding="utf-8"))[0]
+            self.assertEqual(updated["players"][0]["name"], "Ayden Clarke")
+            # Missing player lines alone never trip the staleness alarm
+            g_no_players = dict(g)
+            self.assertEqual(update_stats.find_stale_games([g_no_players], date(2026, 12, 20)), [])
 
     def test_update_games_file_writes_only_when_changed(self):
         games = [

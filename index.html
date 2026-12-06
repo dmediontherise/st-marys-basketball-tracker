@@ -430,7 +430,7 @@
         <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Team Category Leaders</h2>
-            <p class="text-xs text-slate-500">Verified 2026–27 leaders from <a href="https://rattlerathletics.com/sports/mens-basketball/stats/2026" target="_blank" rel="noopener noreferrer" class="text-rattler-blue hover:underline">Cumulative Stats</a> &amp; <a href="https://rattlerathletics.com/sports/mens-basketball/stats/2026-27/sul-ross-state/boxscore/8628" target="_blank" rel="noopener noreferrer" class="text-rattler-blue hover:underline">Dec 3 Sul Ross State Box Score</a></p>
+            <p id="team-leaders-source" class="text-xs text-slate-500">Calculated from St. Mary's box scores</p>
           </div>
           <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rattler-goldLight text-rattler-navy border border-rattler-gold/50">PPG • RPG • APG • BPG • SPG • TO • PF</span>
         </div>
@@ -746,15 +746,52 @@
     let fgPctChartInstance = null;
     let corrChartInstance = null;
 
-    const VERIFIED_LEADERS = [
-      { stat: 'PPG (Scoring)', leader: 'Lawyer Jones (#4)', value: '11.5 PPG', note: '23 pts in 2-GP cumulative; KD Davis had 20 pts on 12/3' },
-      { stat: 'RPG (Rebounding)', leader: 'Paora Winitana (#45)', value: '8.5 RPG', note: '17 reb in 2-GP cumulative; KD Davis had 12 reb (11/25) & 10 reb (12/3)' },
-      { stat: 'APG (Assists)', leader: 'Paora Winitana (#45)', value: '3.0 APG', note: '6 ast in 2-GP cumulative; 4 ast on 12/3 at Sul Ross' },
-      { stat: 'SPG (Steals)', leader: 'Lawyer Jones (#4)', value: '3.0 SPG', note: '6 stl in 2-GP cumulative; Raken Vargas had 3 stl on 12/3' },
-      { stat: 'BPG (Blocks)', leader: 'Jai Chisolm / Winitana', value: '0.5–1.0', note: 'Chisolm 1 blk (2-GP); Winitana, Webb & Dehwe 1 blk each on 12/3' },
-      { stat: 'Turnovers (TO)', leader: 'Vargas / Banks', value: '3.0 TO/G', note: '6 TO each in 2-GP cumulative; Winitana 6 TO on 12/3' },
-      { stat: 'Fouls (PF)', leader: 'Raken Vargas (#10)', value: '3.0 PF/G', note: '6 PF in 2-GP cumulative; Banks 4 PF on 12/3' }
+    // Leader categories: [label, stat key, unit]. Computed from every St. Mary's player line in data/games.json.
+    const LEADER_CATEGORIES = [
+      ['PPG (Scoring)', 'pts', 'PPG'],
+      ['RPG (Rebounding)', 'reb', 'RPG'],
+      ['APG (Assists)', 'ast', 'APG'],
+      ['SPG (Steals)', 'stl', 'SPG'],
+      ['BPG (Blocks)', 'blk', 'BPG'],
+      ['Turnovers (TO)', 'to', 'TO/G'],
+      ['Fouls (PF)', 'pf', 'PF/G']
     ];
+
+    function computeTeamLeaders(finals) {
+      const withPlayers = finals.filter(g => Array.isArray(g.players) && g.players.length > 0);
+      const totals = new Map();
+      withPlayers.forEach(g => g.players.forEach(p => {
+        const key = p.name;
+        const t = totals.get(key) || { name: p.name, jersey: p.jersey, gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, pf: 0 };
+        t.gp += 1;
+        ['pts', 'reb', 'ast', 'stl', 'blk', 'to', 'pf'].forEach(k => { t[k] += Number(p[k]) || 0; });
+        if (p.jersey) t.jersey = p.jersey;
+        totals.set(key, t);
+      }));
+      // Qualify: appeared in at least 60% of the games that have player data (minimum 1).
+      const minGp = Math.max(1, Math.ceil(withPlayers.length * 0.6));
+      const qualified = [...totals.values()].filter(t => t.gp >= minGp);
+      const label = t => `${t.name}${t.jersey ? ` (#${t.jersey})` : ''}`;
+      const cards = LEADER_CATEGORIES.map(([stat, key, unit]) => {
+        const ranked = qualified
+          .map(t => ({ t, avg: t[key] / t.gp }))
+          .sort((x, y) => y.avg - x.avg || y.t[key] - x.t[key]);
+        if (!ranked.length) return { stat, leader: '—', value: '—', note: 'No player box score data yet' };
+        if (ranked[0].avg === 0) return { stat, leader: '—', value: `0.0 ${unit}`, note: 'No qualifying player has recorded one yet' };
+        const top = ranked[0].avg.toFixed(1);
+        const leaders = ranked.filter(r => r.avg.toFixed(1) === top);
+        const next = ranked.find(r => r.avg.toFixed(1) !== top);
+        const lead = leaders[0].t;
+        return {
+          stat,
+          leader: leaders.map(r => label(r.t)).join(' / '),
+          value: `${top} ${unit}`,
+          note: `${lead[key]} total in ${lead.gp} GP` + (next ? ` · Next: ${next.t.name} ${next.avg.toFixed(1)}` : '')
+        };
+      });
+      return { cards, gamesWithPlayers: withPlayers.length, minGp };
+    }
+
 
     function cloneBaseline() {
       return JSON.parse(JSON.stringify(baselineGames));
@@ -779,7 +816,8 @@
       return remoteGames.map(remote => {
         const local = localById.get(remote.id);
         if (!local) return JSON.parse(JSON.stringify(remote));
-        if (local.status !== 'Final' && remote.status === 'Final') {
+        // Scraped Final data (scores, box scores, player lines) is authoritative over an older local copy.
+        if (remote.status === 'Final') {
           return JSON.parse(JSON.stringify(remote));
         }
         return local;
@@ -1297,7 +1335,10 @@
         `;
       }).join('');
 
-      document.getElementById('team-leaders-grid').innerHTML = VERIFIED_LEADERS.map(l => `
+      const leaderData = computeTeamLeaders(finals);
+      document.getElementById('team-leaders-source').textContent =
+        `Calculated from St. Mary's box scores: ${leaderData.gamesWithPlayers} of ${finals.length} completed games · min. ${leaderData.minGp} GP to qualify · updates automatically after every game`;
+      document.getElementById('team-leaders-grid').innerHTML = leaderData.cards.map(l => `
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-rattler-blue">${l.stat}</div>
@@ -1380,7 +1421,7 @@
       const clarkeLosses = losses.filter(g => g.clarke && g.clarke.played);
       document.getElementById('player-win-loss-note').innerHTML = `
         <p><strong>Ayden Clarke (#32):</strong> Appeared in <strong>${clarkeWins.length}</strong> win (${clarkeWins.map(g => `${g.clarke.min}m, ${g.clarke.pts}p, ${g.clarke.oreb + g.clarke.dreb}r`).join('; ') || 'none'}) and <strong>${clarkeLosses.length}</strong> loss (${clarkeLosses.map(g => `${g.clarke.min}m, ${g.clarke.pts}p, ${g.clarke.ast}a`).join('; ') || 'none'}). With only ${clarkeWins.length + clarkeLosses.length} total appearances (6 min), the sample is too small to establish an individual win-vs-loss trend yet.</p>
-        <p><strong>Team Frontcourt Trend:</strong> In St. Mary's two wins, interior scoring and rebounding anchored the surge—<strong>KD Davis</strong> posted 12 rebounds vs. Texas Lutheran and 20 pts / 10 reb at Sul Ross State, while <strong>Paora Winitana</strong> added 18 pts vs. TLU and 9 pts / 10 reb / 4 ast at Sul Ross.</p>
+        ${frontcourtNote(wins)}
       `;
 
       // Render Pace & FG% Charts
@@ -1419,6 +1460,18 @@
           scales: { y: { beginAtZero: true, max: 75, grid: { color: '#E2E8F0' } }, x: { grid: { display: false } } }
         }
       });
+    }
+
+    function frontcourtNote(winGames) {
+      const withP = winGames.filter(g => Array.isArray(g.players) && g.players.length);
+      if (!withP.length) return '';
+      const best = (ps, k) => ps.reduce((a, b) => ((Number(b[k]) || 0) > (Number(a[k]) || 0) ? b : a));
+      const parts = withP.map(g => {
+        const sc = best(g.players, 'pts'), rb = best(g.players, 'reb');
+        return `${g.siteType === 'Away' ? 'at' : 'vs'} ${g.opponent}: <strong>${sc.name}</strong> ${sc.pts} pts` +
+          (rb.name === sc.name ? ` / ${rb.reb} reb` : `, <strong>${rb.name}</strong> ${rb.reb} reb`);
+      });
+      return `<p><strong>Team Frontcourt Trend:</strong> Top scorer and rebounder in each of St. Mary's ${withP.length} win${withP.length === 1 ? '' : 's'} — ${parts.join('; ')}.</p>`;
     }
 
     function pearsonR(xs, ys) {

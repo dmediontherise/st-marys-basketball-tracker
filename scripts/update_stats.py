@@ -151,8 +151,19 @@ def _row_cells(tr: Tag) -> list[str]:
     return [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
 
 
-def _extract_box_from_table(table: Tag) -> tuple[str, dict[str, int], dict[str, Any] | None]:
-    """Return (team_label, totals_dict, clarke_dict_or_None) from a Sidearm player box table."""
+def display_name(raw: str) -> str:
+    """'Clarke, Ayden' -> 'Ayden Clarke'; strips starter markers and extra whitespace."""
+    name = re.sub(r"\s+", " ", raw.replace("*", "")).strip()
+    if "," in name:
+        last, first = [p.strip() for p in name.split(",", 1)]
+        name = f"{first} {last}".strip()
+    return name
+
+
+def _extract_box_from_table(
+    table: Tag,
+) -> tuple[str, dict[str, int], dict[str, Any] | None, list[dict[str, Any]]]:
+    """Return (team_label, totals, clarke_or_None, players) from a Sidearm player box table."""
     caption = table.find("caption")
     team_label = caption.get_text(" ", strip=True) if caption else ""
     if not team_label:
@@ -168,6 +179,7 @@ def _extract_box_from_table(table: Tag) -> tuple[str, dict[str, int], dict[str, 
 
     totals: dict[str, int] = {}
     clarke: dict[str, Any] | None = None
+    players: list[dict[str, Any]] = []
 
     tbody = table.find("tbody")
     rows = tbody.find_all("tr") if tbody else table.find_all("tr")
@@ -213,8 +225,32 @@ def _extract_box_from_table(table: Tag) -> tuple[str, dict[str, int], dict[str, 
             }
             continue
 
-        # Check for Ayden Clarke (#32)
         jersey = cells[0].strip() if cells else ""
+        raw_name = get_col(cells, "PLAYER", 1)
+        if raw_name and normalize_text(raw_name) not in ("team", "tm", "") and jersey.upper() != "TM":
+            p_min = parse_int(get_col(cells, "MIN", 3))
+            p_fgm, p_fga = parse_pair(get_col(cells, "FG", 4))
+            p_tpm, p_tpa = parse_pair(get_col(cells, "3PT", 5))
+            p_ftm, p_fta = parse_pair(get_col(cells, "FT", 6))
+            p_oreb, p_dreb = parse_pair(get_col(cells, "ORB-DRB", 7))
+            p = {
+                "jersey": jersey,
+                "name": display_name(raw_name),
+                "min": p_min,
+                "pts": parse_int(get_col(cells, "PTS", 14)),
+                "fgm": p_fgm, "fga": p_fga, "tpm": p_tpm, "tpa": p_tpa, "ftm": p_ftm, "fta": p_fta,
+                "oreb": p_oreb, "dreb": p_dreb,
+                "reb": parse_int(get_col(cells, "REB", 8)),
+                "pf": parse_int(get_col(cells, "PF", 9)),
+                "ast": parse_int(get_col(cells, "A", 10)),
+                "to": parse_int(get_col(cells, "TO", 11)),
+                "blk": parse_int(get_col(cells, "BLK", 12)),
+                "stl": parse_int(get_col(cells, "STL", 13)),
+            }
+            if p["min"] > 0 or any(p[k] for k in ("pts", "fga", "fta", "reb", "ast", "stl", "blk", "to", "pf")):
+                players.append(p)
+
+        # Check for Ayden Clarke (#32)
         if "clarke" in row_text.lower() or (jersey == "32" and "ayden" in row_text.lower()):
             c_min = parse_int(get_col(cells, "MIN", 3))
             fgm, fga = parse_pair(get_col(cells, "FG", 4))
@@ -247,20 +283,20 @@ def _extract_box_from_table(table: Tag) -> tuple[str, dict[str, int], dict[str, 
                     "pf": pf,
                 }
 
-    return team_label, totals, clarke
+    return team_label, totals, clarke, players
 
 
 def parse_boxscore(html: str) -> dict[str, Any] | None:
     """Parse a Sidearm Sports box score page into scores, teamBox, oppBox, and clarke."""
     soup = BeautifulSoup(html, "html.parser")
-    box_tables: list[tuple[str, dict[str, int], dict[str, Any] | None]] = []
+    box_tables: list[tuple[str, dict[str, int], dict[str, Any] | None, list[dict[str, Any]]]] = []
 
     for table in soup.find_all("table"):
         text = table.get_text(" ", strip=True)
         if "Player" in text and "Totals" in text and "FG" in text and "PTS" in text:
-            label, totals, clarke = _extract_box_from_table(table)
+            label, totals, clarke, players = _extract_box_from_table(table)
             if totals:
-                box_tables.append((label, totals, clarke))
+                box_tables.append((label, totals, clarke, players))
 
     if len(box_tables) < 2:
         return None
@@ -277,8 +313,8 @@ def parse_boxscore(html: str) -> dict[str, Any] | None:
     if not stmu_entry or not opp_entry:
         return None
 
-    _stmu_label, stmu_totals, clarke = stmu_entry
-    _opp_label, opp_totals, _ = opp_entry
+    _stmu_label, stmu_totals, clarke, stmu_players = stmu_entry
+    _opp_label, opp_totals, _, _ = opp_entry
 
     stmu_score = stmu_totals["pts"]
     opp_score = opp_totals["pts"]
@@ -298,6 +334,7 @@ def parse_boxscore(html: str) -> dict[str, Any] | None:
         "teamBox": team_box,
         "oppBox": opp_box,
         "clarke": clarke if clarke is not None else empty_clarke(),
+        "players": stmu_players,
     }
 
 
@@ -318,6 +355,10 @@ def needs_update(game: dict[str, Any]) -> bool:
     return game.get("status") != "Final" or not game.get("teamBox") or not game.get("oppBox")
 
 
+def needs_players(game: dict[str, Any]) -> bool:
+    return game.get("status") == "Final" and not game.get("players")
+
+
 def update_games_file(games_path: Path = DEFAULT_GAMES_PATH, today: date | None = None) -> bool:
     """Fetch schedule and new box scores; return True if games.json was modified."""
     today = today or today_local()
@@ -331,7 +372,7 @@ def update_games_file(games_path: Path = DEFAULT_GAMES_PATH, today: date | None 
 
     updated_count = 0
     for game in games:
-        if not needs_update(game):
+        if not needs_update(game) and not needs_players(game):
             continue
         gd = game_date(game)
         if gd is not None and gd > today:
@@ -363,8 +404,9 @@ def update_games_file(games_path: Path = DEFAULT_GAMES_PATH, today: date | None 
         game["teamBox"] = parsed["teamBox"]
         game["oppBox"] = parsed["oppBox"]
         game["clarke"] = parsed["clarke"]
+        game["players"] = parsed["players"]
         updated_count += 1
-        print(f"Updated {game['id']} ({game['displayDate']} vs {game['opponent']}): {parsed['stmuScore']}-{parsed['oppScore']}")
+        print(f"Updated {game['id']} ({game['displayDate']} vs {game['opponent']}): {parsed['stmuScore']}-{parsed['oppScore']}, {len(parsed['players'])} player lines")
 
     new_raw = json.dumps(games, indent=2) + "\n"
     if new_raw != original_raw:
