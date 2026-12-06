@@ -152,12 +152,27 @@ def _row_cells(tr: Tag) -> list[str]:
 
 
 def display_name(raw: str) -> str:
-    """'Clarke, Ayden' -> 'Ayden Clarke'; strips starter markers and extra whitespace."""
-    name = re.sub(r"\s+", " ", raw.replace("*", "")).strip()
+    """'05 Clarke, Ayden' -> 'Ayden Clarke'; strips jersey numbers, starter markers, extra whitespace."""
+    name = re.sub(r"\b\d+\b", " ", raw.replace("*", ""))
+    name = re.sub(r"\s+", " ", name).strip()
     if "," in name:
         last, first = [p.strip() for p in name.split(",", 1)]
         name = f"{first} {last}".strip()
     return name
+
+
+def clean_jersey(raw: str) -> str:
+    """'05' -> '5', '00' -> '00', 'TM' -> 'TM'."""
+    raw = (raw or "").strip()
+    return str(int(raw)) if raw.isdigit() and raw.strip("0") else raw
+
+
+def normalize_players(games: list[dict[str, Any]]) -> None:
+    """Idempotently clean names/jerseys on already-saved player lines."""
+    for game in games:
+        for p in game.get("players") or []:
+            p["name"] = display_name(p.get("name", ""))
+            p["jersey"] = clean_jersey(p.get("jersey", ""))
 
 
 def _extract_box_from_table(
@@ -234,7 +249,7 @@ def _extract_box_from_table(
             p_ftm, p_fta = parse_pair(get_col(cells, "FT", 6))
             p_oreb, p_dreb = parse_pair(get_col(cells, "ORB-DRB", 7))
             p = {
-                "jersey": jersey,
+                "jersey": clean_jersey(jersey),
                 "name": display_name(raw_name),
                 "min": p_min,
                 "pts": parse_int(get_col(cells, "PTS", 14)),
@@ -364,6 +379,7 @@ def update_games_file(games_path: Path = DEFAULT_GAMES_PATH, today: date | None 
     today = today or today_local()
     original_raw = games_path.read_text(encoding="utf-8")
     games: list[dict[str, Any]] = json.loads(original_raw)
+    normalize_players(games)
 
     resp = requests.get(SCHEDULE_URL, headers=HEADERS, timeout=REQUEST_TIMEOUT)
     resp.raise_for_status()

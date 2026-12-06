@@ -82,6 +82,11 @@ class UpdateStatsTests(unittest.TestCase):
         self.assertEqual(update_stats.display_name("Jones, Lawyer"), "Lawyer Jones")
         self.assertEqual(update_stats.display_name("*Winitana,  Paora"), "Paora Winitana")
         self.assertEqual(update_stats.display_name("KD Davis"), "KD Davis")
+        self.assertEqual(update_stats.display_name("05 Banks, Amare"), "Amare Banks")
+        self.assertEqual(update_stats.display_name("Amare 05 Banks"), "Amare Banks")
+        self.assertEqual(update_stats.clean_jersey("05"), "5")
+        self.assertEqual(update_stats.clean_jersey("00"), "00")
+        self.assertEqual(update_stats.clean_jersey("32"), "32")
 
     def test_final_game_without_players_is_backfilled(self):
         g = {
