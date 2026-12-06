@@ -65,7 +65,7 @@
     "players": [
       {
         "jersey": "10",
-        "name": "Raken 10 Vargas",
+        "name": "Raken Vargas",
         "min": 32,
         "pts": 9,
         "fgm": 3,
@@ -84,8 +84,8 @@
         "stl": 1
       },
       {
-        "jersey": "05",
-        "name": "Amare 05 Banks",
+        "jersey": "5",
+        "name": "Amare Banks",
         "min": 24,
         "pts": 8,
         "fgm": 3,
@@ -105,7 +105,7 @@
       },
       {
         "jersey": "45",
-        "name": "Paora 45 Winitana",
+        "name": "Paora Winitana",
         "min": 24,
         "pts": 8,
         "fgm": 3,
@@ -125,7 +125,7 @@
       },
       {
         "jersey": "11",
-        "name": "Liam 11 Switzer",
+        "name": "Liam Switzer",
         "min": 16,
         "pts": 4,
         "fgm": 2,
@@ -145,7 +145,7 @@
       },
       {
         "jersey": "15",
-        "name": "Jai 15 Chisolm",
+        "name": "Jai Chisolm",
         "min": 10,
         "pts": 0,
         "fgm": 0,
@@ -164,8 +164,8 @@
         "stl": 0
       },
       {
-        "jersey": "04",
-        "name": "Lawyer 04 Jones",
+        "jersey": "4",
+        "name": "Lawyer Jones",
         "min": 17,
         "pts": 15,
         "fgm": 5,
@@ -185,7 +185,7 @@
       },
       {
         "jersey": "12",
-        "name": "Avery 12 Webb",
+        "name": "Avery Webb",
         "min": 21,
         "pts": 9,
         "fgm": 2,
@@ -204,8 +204,8 @@
         "stl": 0
       },
       {
-        "jersey": "01",
-        "name": "KD 01 Davis",
+        "jersey": "1",
+        "name": "KD Davis",
         "min": 19,
         "pts": 7,
         "fgm": 3,
@@ -225,7 +225,7 @@
       },
       {
         "jersey": "22",
-        "name": "Michael 22 Grant",
+        "name": "Michael Grant",
         "min": 11,
         "pts": 3,
         "fgm": 1,
@@ -245,7 +245,7 @@
       },
       {
         "jersey": "21",
-        "name": "Wesley 21 Wake",
+        "name": "Wesley Wake",
         "min": 6,
         "pts": 3,
         "fgm": 1,
@@ -264,8 +264,8 @@
         "stl": 0
       },
       {
-        "jersey": "02",
-        "name": "Sean 02 Parks",
+        "jersey": "2",
+        "name": "Sean Parks",
         "min": 12,
         "pts": 0,
         "fgm": 0,
@@ -285,7 +285,7 @@
       },
       {
         "jersey": "25",
-        "name": "Jonathan 25 Wenthe",
+        "name": "Jonathan Wenthe",
         "min": 3,
         "pts": 0,
         "fgm": 0,
@@ -304,8 +304,8 @@
         "stl": 0
       },
       {
-        "jersey": "03",
-        "name": "Anesu 03 Dehwe",
+        "jersey": "3",
+        "name": "Anesu Dehwe",
         "min": 2,
         "pts": 0,
         "fgm": 0,
@@ -325,7 +325,7 @@
       },
       {
         "jersey": "20",
-        "name": "Carson 20 Bindseil",
+        "name": "Carson Bindseil",
         "min": 1,
         "pts": 0,
         "fgm": 0,
@@ -345,7 +345,7 @@
       },
       {
         "jersey": "30",
-        "name": "Tristan 30 Garza",
+        "name": "Tristan Garza",
         "min": 1,
         "pts": 0,
         "fgm": 0,
@@ -365,7 +365,7 @@
       },
       {
         "jersey": "32",
-        "name": "Ayden 32 Clarke",
+        "name": "Ayden Clarke",
         "min": 1,
         "pts": 0,
         "fgm": 0,
@@ -451,7 +451,7 @@
     "players": [
       {
         "jersey": "45",
-        "name": "Paora 45 Winitana",
+        "name": "Paora Winitana",
         "min": 25,
         "pts": 11,
         "fgm": 4,
@@ -470,8 +470,8 @@
         "stl": 0
       },
       {
-        "jersey": "05",
-        "name": "Amare 05 Banks",
+        "jersey": "5",
+        "name": "Amare Banks",
         "min": 30,
         "pts": 8,
         "fgm": 1,
@@ -491,7 +491,7 @@
       },
       {
         "jersey": "10",
-        "name": "Raken 10 Vargas",
+        "name": "Raken Vargas",
         "min": 27,
         "pts": 8,
         "fgm": 4,
@@ -510,8 +510,8 @@
         "stl": 0
       },
       {
-        "jersey": "04",
-        "name": "Lawyer 04 Jones",
+        "jersey": "4",
+        "name": "Lawyer Jones",
         "min": 24,
         "pts": 8,
         "fgm": 3,
@@ -530,8 +530,8 @@
         "stl": 4
       },
       {
-        "jersey": "01",
-        "name": "KD 01 Davis",
+        "jersey": "1",
+        "name": "KD Davis",
         "min": 29,
         "pts": 7,
         "fgm": 3,
@@ -551,7 +551,7 @@
       },
       {
         "jersey": "11",
-        "name": "Liam 11 Switzer",
+        "name": "Liam Switzer",
         "min": 14,
         "pts": 8,
         "fgm": 4,
@@ -571,7 +571,7 @@
       },
       {
         "jersey": "15",
-        "name": "Jai 15 Chisolm",
+        "name": "Jai Chisolm",
         "min": 22,
         "pts": 7,
         "fgm": 3,
@@ -591,7 +591,7 @@
       },
       {
         "jersey": "12",
-        "name": "Avery 12 Webb",
+        "name": "Avery Webb",
         "min": 20,
         "pts": 6,
         "fgm": 2,
@@ -611,7 +611,7 @@
       },
       {
         "jersey": "22",
-        "name": "Michael 22 Grant",
+        "name": "Michael Grant",
         "min": 9,
         "pts": 0,
         "fgm": 0,
@@ -697,7 +697,7 @@
     "players": [
       {
         "jersey": "45",
-        "name": "Paora 45 Winitana",
+        "name": "Paora Winitana",
         "min": 27,
         "pts": 20,
         "fgm": 8,
@@ -716,8 +716,8 @@
         "stl": 0
       },
       {
-        "jersey": "05",
-        "name": "Amare 05 Banks",
+        "jersey": "5",
+        "name": "Amare Banks",
         "min": 25,
         "pts": 13,
         "fgm": 5,
@@ -737,7 +737,7 @@
       },
       {
         "jersey": "10",
-        "name": "Raken 10 Vargas",
+        "name": "Raken Vargas",
         "min": 31,
         "pts": 8,
         "fgm": 3,
@@ -756,8 +756,8 @@
         "stl": 0
       },
       {
-        "jersey": "04",
-        "name": "Lawyer 04 Jones",
+        "jersey": "4",
+        "name": "Lawyer Jones",
         "min": 33,
         "pts": 6,
         "fgm": 1,
@@ -776,8 +776,8 @@
         "stl": 0
       },
       {
-        "jersey": "01",
-        "name": "KD 01 Davis",
+        "jersey": "1",
+        "name": "KD Davis",
         "min": 30,
         "pts": 4,
         "fgm": 2,
@@ -797,7 +797,7 @@
       },
       {
         "jersey": "12",
-        "name": "Avery 12 Webb",
+        "name": "Avery Webb",
         "min": 16,
         "pts": 10,
         "fgm": 4,
@@ -817,7 +817,7 @@
       },
       {
         "jersey": "15",
-        "name": "Jai 15 Chisolm",
+        "name": "Jai Chisolm",
         "min": 14,
         "pts": 7,
         "fgm": 2,
@@ -837,7 +837,7 @@
       },
       {
         "jersey": "11",
-        "name": "Liam 11 Switzer",
+        "name": "Liam Switzer",
         "min": 14,
         "pts": 6,
         "fgm": 3,
@@ -856,8 +856,8 @@
         "stl": 0
       },
       {
-        "jersey": "03",
-        "name": "Anesu 03 Dehwe",
+        "jersey": "3",
+        "name": "Anesu Dehwe",
         "min": 5,
         "pts": 0,
         "fgm": 0,
@@ -877,7 +877,7 @@
       },
       {
         "jersey": "22",
-        "name": "Michael 22 Grant",
+        "name": "Michael Grant",
         "min": 3,
         "pts": 0,
         "fgm": 0,
@@ -897,7 +897,7 @@
       },
       {
         "jersey": "21",
-        "name": "Wesley 21 Wake",
+        "name": "Wesley Wake",
         "min": 2,
         "pts": 0,
         "fgm": 0,
@@ -982,8 +982,8 @@
     },
     "players": [
       {
-        "jersey": "04",
-        "name": "Lawyer 04 Jones",
+        "jersey": "4",
+        "name": "Lawyer Jones",
         "min": 30,
         "pts": 12,
         "fgm": 4,
@@ -1003,7 +1003,7 @@
       },
       {
         "jersey": "10",
-        "name": "Raken 10 Vargas",
+        "name": "Raken Vargas",
         "min": 35,
         "pts": 8,
         "fgm": 3,
@@ -1023,7 +1023,7 @@
       },
       {
         "jersey": "45",
-        "name": "Paora 45 Winitana",
+        "name": "Paora Winitana",
         "min": 27,
         "pts": 8,
         "fgm": 4,
@@ -1042,8 +1042,8 @@
         "stl": 1
       },
       {
-        "jersey": "01",
-        "name": "KD 01 Davis",
+        "jersey": "1",
+        "name": "KD Davis",
         "min": 28,
         "pts": 4,
         "fgm": 2,
@@ -1062,8 +1062,8 @@
         "stl": 1
       },
       {
-        "jersey": "05",
-        "name": "Amare 05 Banks",
+        "jersey": "5",
+        "name": "Amare Banks",
         "min": 23,
         "pts": 0,
         "fgm": 0,
@@ -1083,7 +1083,7 @@
       },
       {
         "jersey": "12",
-        "name": "Avery 12 Webb",
+        "name": "Avery Webb",
         "min": 28,
         "pts": 17,
         "fgm": 6,
@@ -1103,7 +1103,7 @@
       },
       {
         "jersey": "11",
-        "name": "Liam 11 Switzer",
+        "name": "Liam Switzer",
         "min": 13,
         "pts": 3,
         "fgm": 1,
@@ -1123,7 +1123,7 @@
       },
       {
         "jersey": "22",
-        "name": "Michael 22 Grant",
+        "name": "Michael Grant",
         "min": 3,
         "pts": 3,
         "fgm": 1,
@@ -1143,7 +1143,7 @@
       },
       {
         "jersey": "21",
-        "name": "Wesley 21 Wake",
+        "name": "Wesley Wake",
         "min": 3,
         "pts": 2,
         "fgm": 1,
@@ -1163,7 +1163,7 @@
       },
       {
         "jersey": "15",
-        "name": "Jai 15 Chisolm",
+        "name": "Jai Chisolm",
         "min": 10,
         "pts": 0,
         "fgm": 0,
@@ -1249,7 +1249,7 @@
     "players": [
       {
         "jersey": "45",
-        "name": "Paora 45 Winitana",
+        "name": "Paora Winitana",
         "min": 15,
         "pts": 18,
         "fgm": 7,
@@ -1269,7 +1269,7 @@
       },
       {
         "jersey": "10",
-        "name": "Raken 10 Vargas",
+        "name": "Raken Vargas",
         "min": 30,
         "pts": 12,
         "fgm": 6,
@@ -1288,8 +1288,8 @@
         "stl": 1
       },
       {
-        "jersey": "04",
-        "name": "Lawyer 04 Jones",
+        "jersey": "4",
+        "name": "Lawyer Jones",
         "min": 17,
         "pts": 9,
         "fgm": 4,
@@ -1308,8 +1308,8 @@
         "stl": 2
       },
       {
-        "jersey": "01",
-        "name": "KD 01 Davis",
+        "jersey": "1",
+        "name": "KD Davis",
         "min": 23,
         "pts": 5,
         "fgm": 2,
@@ -1328,8 +1328,8 @@
         "stl": 2
       },
       {
-        "jersey": "05",
-        "name": "Amare 05 Banks",
+        "jersey": "5",
+        "name": "Amare Banks",
         "min": 21,
         "pts": 3,
         "fgm": 1,
@@ -1349,7 +1349,7 @@
       },
       {
         "jersey": "11",
-        "name": "Liam 11 Switzer",
+        "name": "Liam Switzer",
         "min": 14,
         "pts": 17,
         "fgm": 8,
@@ -1369,7 +1369,7 @@
       },
       {
         "jersey": "12",
-        "name": "Avery 12 Webb",
+        "name": "Avery Webb",
         "min": 20,
         "pts": 8,
         "fgm": 4,
@@ -1389,7 +1389,7 @@
       },
       {
         "jersey": "15",
-        "name": "Jai 15 Chisolm",
+        "name": "Jai Chisolm",
         "min": 11,
         "pts": 7,
         "fgm": 3,
@@ -1409,7 +1409,7 @@
       },
       {
         "jersey": "22",
-        "name": "Michael 22 Grant",
+        "name": "Michael Grant",
         "min": 11,
         "pts": 5,
         "fgm": 2,
@@ -1429,7 +1429,7 @@
       },
       {
         "jersey": "30",
-        "name": "Tristan 30 Garza",
+        "name": "Tristan Garza",
         "min": 5,
         "pts": 5,
         "fgm": 2,
@@ -1448,8 +1448,8 @@
         "stl": 1
       },
       {
-        "jersey": "03",
-        "name": "Anesu 03 Dehwe",
+        "jersey": "3",
+        "name": "Anesu Dehwe",
         "min": 10,
         "pts": 2,
         "fgm": 1,
@@ -1469,7 +1469,7 @@
       },
       {
         "jersey": "32",
-        "name": "Ayden 32 Clarke",
+        "name": "Ayden Clarke",
         "min": 5,
         "pts": 2,
         "fgm": 0,
@@ -1489,7 +1489,7 @@
       },
       {
         "jersey": "21",
-        "name": "Wesley 21 Wake",
+        "name": "Wesley Wake",
         "min": 11,
         "pts": 1,
         "fgm": 0,
@@ -1509,7 +1509,7 @@
       },
       {
         "jersey": "20",
-        "name": "Carson 20 Bindseil",
+        "name": "Carson Bindseil",
         "min": 4,
         "pts": 0,
         "fgm": 0,
@@ -1529,7 +1529,7 @@
       },
       {
         "jersey": "40",
-        "name": "Enrique 40 Cardenas",
+        "name": "Enrique Cardenas",
         "min": 3,
         "pts": 0,
         "fgm": 0,
@@ -1614,8 +1614,8 @@
     },
     "players": [
       {
-        "jersey": "01",
-        "name": "KD 01 Davis",
+        "jersey": "1",
+        "name": "KD Davis",
         "min": 34,
         "pts": 18,
         "fgm": 8,
@@ -1634,8 +1634,8 @@
         "stl": 1
       },
       {
-        "jersey": "04",
-        "name": "Lawyer 04 Jones",
+        "jersey": "4",
+        "name": "Lawyer Jones",
         "min": 30,
         "pts": 14,
         "fgm": 6,
@@ -1654,8 +1654,8 @@
         "stl": 2
       },
       {
-        "jersey": "05",
-        "name": "Amare 05 Banks",
+        "jersey": "5",
+        "name": "Amare Banks",
         "min": 26,
         "pts": 13,
         "fgm": 4,
@@ -1675,7 +1675,7 @@
       },
       {
         "jersey": "10",
-        "name": "Raken 10 Vargas",
+        "name": "Raken Vargas",
         "min": 32,
         "pts": 9,
         "fgm": 3,
@@ -1695,7 +1695,7 @@
       },
       {
         "jersey": "45",
-        "name": "Paora 45 Winitana",
+        "name": "Paora Winitana",
         "min": 29,
         "pts": 9,
         "fgm": 2,
@@ -1715,7 +1715,7 @@
       },
       {
         "jersey": "12",
-        "name": "Avery 12 Webb",
+        "name": "Avery Webb",
         "min": 17,
         "pts": 6,
         "fgm": 2,
@@ -1735,7 +1735,7 @@
       },
       {
         "jersey": "15",
-        "name": "Jai 15 Chisolm",
+        "name": "Jai Chisolm",
         "min": 8,
         "pts": 3,
         "fgm": 1,
@@ -1755,7 +1755,7 @@
       },
       {
         "jersey": "11",
-        "name": "Liam 11 Switzer",
+        "name": "Liam Switzer",
         "min": 9,
         "pts": 2,
         "fgm": 1,
@@ -1775,7 +1775,7 @@
       },
       {
         "jersey": "22",
-        "name": "Michael 22 Grant",
+        "name": "Michael Grant",
         "min": 6,
         "pts": 2,
         "fgm": 1,
@@ -1794,8 +1794,8 @@
         "stl": 0
       },
       {
-        "jersey": "03",
-        "name": "Anesu 03 Dehwe",
+        "jersey": "3",
+        "name": "Anesu Dehwe",
         "min": 9,
         "pts": 0,
         "fgm": 0,
@@ -1880,8 +1880,8 @@
     },
     "players": [
       {
-        "jersey": "05",
-        "name": "Amare 05 Banks",
+        "jersey": "5",
+        "name": "Amare Banks",
         "min": 35,
         "pts": 19,
         "fgm": 5,
@@ -1901,7 +1901,7 @@
       },
       {
         "jersey": "45",
-        "name": "Paora 45 Winitana",
+        "name": "Paora Winitana",
         "min": 30,
         "pts": 14,
         "fgm": 5,
@@ -1920,8 +1920,8 @@
         "stl": 2
       },
       {
-        "jersey": "01",
-        "name": "KD 01 Davis",
+        "jersey": "1",
+        "name": "KD Davis",
         "min": 31,
         "pts": 12,
         "fgm": 5,
@@ -1941,7 +1941,7 @@
       },
       {
         "jersey": "10",
-        "name": "Raken 10 Vargas",
+        "name": "Raken Vargas",
         "min": 29,
         "pts": 6,
         "fgm": 3,
@@ -1960,8 +1960,8 @@
         "stl": 0
       },
       {
-        "jersey": "04",
-        "name": "Lawyer 04 Jones",
+        "jersey": "4",
+        "name": "Lawyer Jones",
         "min": 11,
         "pts": 0,
         "fgm": 0,
@@ -1981,7 +1981,7 @@
       },
       {
         "jersey": "12",
-        "name": "Avery 12 Webb",
+        "name": "Avery Webb",
         "min": 22,
         "pts": 8,
         "fgm": 3,
@@ -2001,7 +2001,7 @@
       },
       {
         "jersey": "22",
-        "name": "Michael 22 Grant",
+        "name": "Michael Grant",
         "min": 13,
         "pts": 7,
         "fgm": 2,
@@ -2021,7 +2021,7 @@
       },
       {
         "jersey": "15",
-        "name": "Jai 15 Chisolm",
+        "name": "Jai Chisolm",
         "min": 11,
         "pts": 2,
         "fgm": 1,
@@ -2041,7 +2041,7 @@
       },
       {
         "jersey": "11",
-        "name": "Liam 11 Switzer",
+        "name": "Liam Switzer",
         "min": 9,
         "pts": 2,
         "fgm": 1,
@@ -2061,7 +2061,7 @@
       },
       {
         "jersey": "21",
-        "name": "Wesley 21 Wake",
+        "name": "Wesley Wake",
         "min": 2,
         "pts": 1,
         "fgm": 0,
@@ -2080,8 +2080,8 @@
         "stl": 0
       },
       {
-        "jersey": "03",
-        "name": "Anesu 03 Dehwe",
+        "jersey": "3",
+        "name": "Anesu Dehwe",
         "min": 7,
         "pts": 0,
         "fgm": 0,
