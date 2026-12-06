@@ -311,19 +311,20 @@
           <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm tabular-nums">
             <thead class="bg-rattler-navy text-white">
               <tr>
-                <th class="px-4 py-3 text-left font-bold uppercase">Split</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">GP (W-L)</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">PPG</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">OPP PPG</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">Margin</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">FG%</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">3PT%</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">FT%</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">FGA/Min</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">Opp FGA/Min</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">RPG</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">APG</th>
-                <th class="px-3 py-3 text-center font-bold uppercase">TO/G</th>
+                <th class="whitespace-nowrap px-4 py-3 text-left font-bold uppercase">Split</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase" title="Games played">GP</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase" title="Wins-Losses">W-L</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">PPG</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">OPP PPG</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">Margin</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">FG%</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">3PT%</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">FT%</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">FGA/Min</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">Opp FGA/Min</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">RPG</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">APG</th>
+                <th class="whitespace-nowrap px-3 py-3 text-center font-bold uppercase">TO/G</th>
               </tr>
             </thead>
             <tbody id="splits-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -1257,19 +1258,20 @@
 
       document.getElementById('splits-table-body').innerHTML = [season, home, away, neut].map((r, i) => `
         <tr class="${i === 0 ? 'bg-rattler-goldLight/40 font-semibold' : 'hover:bg-slate-50'}">
-          <td class="px-4 py-3 font-bold text-rattler-navy">${r.label}</td>
-          <td class="px-3 py-3 text-center font-bold">${r.gp} (${r.wl})</td>
-          <td class="px-3 py-3 text-center">${r.ppg}</td>
-          <td class="px-3 py-3 text-center">${r.oppg}</td>
-          <td class="px-3 py-3 text-center font-bold ${r.marginVal >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${r.margin}</td>
-          <td class="px-3 py-3 text-center font-bold">${r.fgPct}</td>
-          <td class="px-3 py-3 text-center">${r.tpPct}</td>
-          <td class="px-3 py-3 text-center">${r.ftPct}</td>
-          <td class="px-3 py-3 text-center font-bold text-rattler-blue">${r.pace}</td>
-          <td class="px-3 py-3 text-center">${r.oppPace}</td>
-          <td class="px-3 py-3 text-center">${r.rpg}</td>
-          <td class="px-3 py-3 text-center">${r.apg}</td>
-          <td class="px-3 py-3 text-center">${r.tog}</td>
+          <td class="whitespace-nowrap px-4 py-3 font-bold text-rattler-navy">${r.label}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center font-bold">${r.gp}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center font-bold">${r.wl}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.ppg}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.oppg}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center font-bold ${r.marginVal >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${r.margin}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center font-bold">${r.fgPct}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.tpPct}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.ftPct}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center font-bold text-rattler-blue">${r.pace}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.oppPace}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.rpg}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.apg}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${r.tog}</td>
         </tr>
       `).join('');
 
