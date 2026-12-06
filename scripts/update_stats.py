@@ -6,9 +6,11 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -20,6 +22,38 @@ REQUEST_TIMEOUT = 20
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; StMU-Rattlers-Tracker/1.0; +https://rattlerathletics.com)"
 }
+LOCAL_TZ = ZoneInfo("America/Chicago")
+# A game still not Final this many days after its date fails the run (GitHub emails the repo owner).
+STALE_AFTER_DAYS = 1
+# Statuses that mean "intentionally not played" and should never trip the staleness alarm.
+NOT_PLAYED_STATUSES = {"Postponed", "Cancelled", "Canceled"}
+
+
+def today_local() -> date:
+    return datetime.now(LOCAL_TZ).date()
+
+
+def game_date(game: dict[str, Any]) -> date | None:
+    try:
+        return date.fromisoformat(game.get("date", ""))
+    except ValueError:
+        return None
+
+
+def find_stale_games(games: list[dict[str, Any]], today: date) -> list[dict[str, Any]]:
+    """Games whose date is more than STALE_AFTER_DAYS in the past but still lack final data."""
+    cutoff = today - timedelta(days=STALE_AFTER_DAYS)
+    stale = []
+    for game in games:
+        gd = game_date(game)
+        if gd is None or gd >= cutoff:
+            continue
+        if game.get("status") in NOT_PLAYED_STATUSES:
+            continue
+        if not needs_update(game):
+            continue
+        stale.append(game)
+    return stale
 
 
 def empty_clarke() -> dict[str, Any]:
@@ -280,34 +314,45 @@ def match_schedule_game(game: dict[str, Any], schedule_entries: list[dict[str, s
     return None
 
 
-def update_games_file(games_path: Path = DEFAULT_GAMES_PATH) -> bool:
+def needs_update(game: dict[str, Any]) -> bool:
+    return game.get("status") != "Final" or not game.get("teamBox") or not game.get("oppBox")
+
+
+def update_games_file(games_path: Path = DEFAULT_GAMES_PATH, today: date | None = None) -> bool:
     """Fetch schedule and new box scores; return True if games.json was modified."""
+    today = today or today_local()
     original_raw = games_path.read_text(encoding="utf-8")
     games: list[dict[str, Any]] = json.loads(original_raw)
 
     resp = requests.get(SCHEDULE_URL, headers=HEADERS, timeout=REQUEST_TIMEOUT)
     resp.raise_for_status()
     schedule_entries = parse_schedule(resp.text)
+    print(f"Schedule page: {len(schedule_entries)} completed game(s) with box score links")
 
     updated_count = 0
     for game in games:
-        needs_update = (
-            game.get("status") != "Final"
-            or not game.get("teamBox")
-            or not game.get("oppBox")
-        )
-        if not needs_update:
+        if not needs_update(game):
             continue
+        gd = game_date(game)
+        if gd is not None and gd > today:
+            continue  # future game; nothing to fetch yet
 
         matched = match_schedule_game(game, schedule_entries)
         box_url = (matched or {}).get("boxScoreUrl") or game.get("boxScoreUrl")
         if not box_url:
+            print(f"Pending {game.get('id')} ({game.get('displayDate')} vs {game.get('opponent')}): no box score link yet")
             continue
 
-        box_resp = requests.get(box_url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
-        box_resp.raise_for_status()
-        parsed = parse_boxscore(box_resp.text)
+        # One bad box score must not block every other game from updating.
+        try:
+            box_resp = requests.get(box_url, headers=HEADERS, timeout=REQUEST_TIMEOUT)
+            box_resp.raise_for_status()
+            parsed = parse_boxscore(box_resp.text)
+        except Exception as exc:  # noqa: BLE001
+            print(f"WARN {game.get('id')}: failed to fetch/parse {box_url}: {exc}", file=sys.stderr)
+            continue
         if not parsed:
+            print(f"WARN {game.get('id')}: box score at {box_url} could not be parsed", file=sys.stderr)
             continue
 
         game["status"] = "Final"
@@ -331,9 +376,25 @@ def update_games_file(games_path: Path = DEFAULT_GAMES_PATH) -> bool:
     return False
 
 
+def check_staleness(games_path: Path = DEFAULT_GAMES_PATH, today: date | None = None) -> list[dict[str, Any]]:
+    today = today or today_local()
+    games = json.loads(games_path.read_text(encoding="utf-8"))
+    return find_stale_games(games, today)
+
+
 if __name__ == "__main__":
     try:
         update_games_file()
     except Exception as exc:
         print(f"Error updating stats: {exc}", file=sys.stderr)
         sys.exit(1)
+
+    stale = check_staleness()
+    if stale:
+        for g in stale:
+            print(
+                f"STALE {g.get('id')} ({g.get('displayDate')} vs {g.get('opponent')}): still not Final",
+                file=sys.stderr,
+            )
+        # Data that did update is already saved; the workflow commits it before acting on this code.
+        sys.exit(2)

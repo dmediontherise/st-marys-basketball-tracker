@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -94,7 +95,7 @@ class UpdateStatsTests(unittest.TestCase):
             box_resp = MagicMock(text=SAMPLE_BOXSCORE_HTML)
 
             with patch.object(update_stats.requests, "get", side_effect=[sched_resp, box_resp]):
-                changed = update_stats.update_games_file(path)
+                changed = update_stats.update_games_file(path, today=date(2026, 12, 6))
 
             self.assertTrue(changed)
             updated = json.loads(path.read_text(encoding="utf-8"))
@@ -106,8 +107,66 @@ class UpdateStatsTests(unittest.TestCase):
             # Second run with same data should detect no changes
             sched_resp2 = MagicMock(text=SAMPLE_SCHEDULE_HTML)
             with patch.object(update_stats.requests, "get", return_value=sched_resp2):
-                changed_again = update_stats.update_games_file(path)
+                changed_again = update_stats.update_games_file(path, today=date(2026, 12, 6))
             self.assertFalse(changed_again)
+
+    def _game(self, gid, d, display, opp, status="Upcoming"):
+        return {
+            "id": gid, "date": d, "displayDate": display, "time": "3:00 PM CT",
+            "opponent": opp, "status": status, "stmuScore": None, "oppScore": None,
+            "boxScoreUrl": "", "clarke": update_stats.empty_clarke(),
+        }
+
+    def test_future_games_are_not_fetched(self):
+        games = [self._game("g8", "2026-12-09", "Dec 9 (Wed)", "DBU")]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "games.json"
+            path.write_text(json.dumps(games, indent=2) + "\n", encoding="utf-8")
+            get = MagicMock(return_value=MagicMock(text=SAMPLE_SCHEDULE_HTML))
+            with patch.object(update_stats.requests, "get", get):
+                changed = update_stats.update_games_file(path, today=date(2026, 12, 6))
+            self.assertFalse(changed)
+            self.assertEqual(get.call_count, 1)  # schedule only, no box score request
+
+    def test_one_failing_boxscore_does_not_block_others(self):
+        schedule = SAMPLE_SCHEDULE_HTML.replace(
+            "</ul>",
+            '<li class="sidearm-schedule-game sidearm-schedule-game-completed">'
+            '<div class="sidearm-schedule-game-opponent-date"><span>Dec 3 (Thu)</span></div>'
+            '<div class="sidearm-schedule-game-opponent-name">Sul Ross State</div>'
+            '<a href="/boxscore.aspx?id=8628">Box Score</a></li></ul>',
+        )
+        games = [
+            self._game("g6", "2026-12-03", "Dec 3 (Thu)", "Sul Ross State"),
+            self._game("g7", "2026-12-05", "Dec 5 (Sat)", "Western New Mexico"),
+        ]
+        bad = MagicMock()
+        bad.raise_for_status.side_effect = update_stats.requests.HTTPError("503")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "games.json"
+            path.write_text(json.dumps(games, indent=2) + "\n", encoding="utf-8")
+            responses = [MagicMock(text=schedule), bad, MagicMock(text=SAMPLE_BOXSCORE_HTML)]
+            with patch.object(update_stats.requests, "get", side_effect=responses):
+                changed = update_stats.update_games_file(path, today=date(2026, 12, 6))
+            self.assertTrue(changed)
+            updated = {g["id"]: g for g in json.loads(path.read_text(encoding="utf-8"))}
+            self.assertEqual(updated["g6"]["status"], "Upcoming")
+            self.assertEqual(updated["g7"]["status"], "Final")
+
+    def test_staleness_alarm(self):
+        games = [
+            self._game("g6", "2026-12-03", "Dec 3 (Thu)", "Sul Ross State"),
+            self._game("g7", "2026-12-05", "Dec 5 (Sat)", "Western New Mexico"),
+            self._game("g8", "2026-12-09", "Dec 9 (Wed)", "DBU"),
+            self._game("gp", "2026-12-01", "Dec 1 (Tue)", "Somebody", status="Postponed"),
+        ]
+        today = date(2026, 12, 6)
+        stale_ids = [g["id"] for g in update_stats.find_stale_games(games, today)]
+        # g6 is 3 days old and not Final -> alarm. g7 (yesterday) still inside its grace day.
+        self.assertEqual(stale_ids, ["g6"])
+        self.assertEqual(
+            [g["id"] for g in update_stats.find_stale_games(games, date(2026, 12, 7))], ["g6", "g7"]
+        )
 
 
 if __name__ == "__main__":
