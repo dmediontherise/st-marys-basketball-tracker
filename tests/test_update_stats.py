@@ -203,6 +203,28 @@ class UpdateStatsTests(unittest.TestCase):
             [g["id"] for g in update_stats.find_stale_games(games, date(2026, 12, 7))], ["g6", "g7"]
         )
 
+    def test_game_day_polling(self):
+        from datetime import datetime
+        tz = update_stats.LOCAL_TZ
+        g = self._game("g8", "2026-12-09", "Dec 9 (Wed)", "DBU")
+        g["time"] = "2:00 PM CT"
+        wait = update_stats.next_poll_wait
+        # Evening before: sleep the max hop toward tip-off
+        self.assertEqual(wait([g], datetime(2026, 12, 8, 20, 0, tzinfo=tz)), update_stats.MAX_WAIT)
+        # Morning of: wake about when the game should be final (2:00 PM + 105 min = 3:45 PM)
+        self.assertEqual(wait([g], datetime(2026, 12, 9, 11, 56, tzinfo=tz)), (3 * 60 + 49) * 60)
+        # After the game, box score not posted yet: poll every 15 min
+        self.assertEqual(wait([g], datetime(2026, 12, 9, 19, 0, tzinfo=tz)), update_stats.POLL_INTERVAL)
+        # Next day, still missing: keep polling
+        self.assertEqual(wait([g], datetime(2026, 12, 10, 9, 0, tzinfo=tz)), update_stats.POLL_INTERVAL)
+        # Two days later: stop polling (staleness alarm takes over)
+        self.assertIsNone(wait([g], datetime(2026, 12, 11, 9, 0, tzinfo=tz)))
+        # Game is Final with box scores: nothing to watch
+        done = dict(g, status="Final", teamBox={"fga": 1}, oppBox={"fga": 1})
+        self.assertIsNone(wait([done], datetime(2026, 12, 9, 19, 0, tzinfo=tz)))
+        # Far-off game: nothing to watch
+        self.assertIsNone(wait([g], datetime(2026, 12, 5, 9, 0, tzinfo=tz)))
+
 
 if __name__ == "__main__":
     unittest.main()
