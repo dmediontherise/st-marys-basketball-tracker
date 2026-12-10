@@ -69,12 +69,13 @@ jobs:
           done
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
+      # Required: pushes made with GITHUB_TOKEN do not trigger a Pages build (GitHub docs).
       - name: Request GitHub Pages rebuild
         if: steps.commit.outputs.pushed == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build request not accepted (the push itself normally triggers a build)"
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Pages rebuild request failed; bot pushes do not trigger Pages builds on their own, so the site may not update until the next successful request"
 
       - name: Report next game-day poll
         if: always()
