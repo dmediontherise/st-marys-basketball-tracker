@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from datetime import date, datetime, timedelta
@@ -434,6 +435,57 @@ def update_games_file(games_path: Path = DEFAULT_GAMES_PATH, today: date | None 
     return False
 
 
+POLL_INTERVAL = 15 * 60          # poll every 15 min once a game should be over
+MAX_WAIT = int(5.5 * 3600)       # a GitHub job may run at most 6 h; stay under it
+GAME_LENGTH = timedelta(minutes=105)  # tip-off to final horn, roughly
+
+
+def tip_time(game: dict[str, Any]) -> datetime | None:
+    """Tip-off as an aware CT datetime from date + '2:00 PM CT'; noon if the time is unknown."""
+    gd = game_date(game)
+    if gd is None:
+        return None
+    m = re.search(r"(\d{1,2}):(\d{2})\s*([AP])M", game.get("time", "") or "", re.I)
+    hour, minute = 12, 0
+    if m:
+        hour = int(m.group(1)) % 12 + (12 if m.group(3).upper() == "P" else 0)
+        minute = int(m.group(2))
+    return datetime(gd.year, gd.month, gd.day, hour, minute, tzinfo=LOCAL_TZ)
+
+
+def next_poll_wait(games: list[dict[str, Any]], now: datetime | None = None) -> int | None:
+    """
+    Seconds to wait before the workflow should re-run itself, or None when no game needs watching.
+
+    GitHub's cron is best-effort and in practice drops most runs, so on game days the workflow
+    keeps itself alive: from the day before a game until its box score is in (or the game is
+    2 days old, when the staleness alarm takes over), each run dispatches the next one.
+    """
+    now = now or datetime.now(LOCAL_TZ)
+    today = now.astimezone(LOCAL_TZ).date()
+    waits = []
+    for game in games:
+        gd = game_date(game)
+        if gd is None or game.get("status") in NOT_PLAYED_STATUSES or not needs_update(game):
+            continue
+        if not (today - timedelta(days=1) <= gd <= today + timedelta(days=1)):
+            continue
+        tip = tip_time(game)
+        expected_final = tip + GAME_LENGTH
+        until_final = int((expected_final - now).total_seconds())
+        waits.append(min(max(POLL_INTERVAL, until_final), MAX_WAIT))
+    return min(waits) if waits else None
+
+
+def write_github_output(**values: Any) -> None:
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:
+        for k, v in values.items():
+            fh.write(f"{k}={'' if v is None else v}\n")
+
+
 def check_staleness(games_path: Path = DEFAULT_GAMES_PATH, today: date | None = None) -> list[dict[str, Any]]:
     today = today or today_local()
     games = json.loads(games_path.read_text(encoding="utf-8"))
@@ -446,6 +498,10 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"Error updating stats: {exc}", file=sys.stderr)
         sys.exit(1)
+
+    wait = next_poll_wait(json.loads(DEFAULT_GAMES_PATH.read_text(encoding="utf-8")))
+    print(f"Next game-day poll: {'in ' + str(wait // 60) + ' min' if wait is not None else 'none needed'}")
+    write_github_output(poll_wait=wait)
 
     stale = check_staleness()
     if stale:

@@ -2,25 +2,31 @@ name: Update Basketball Stats
 
 on:
   schedule:
-    # Hourly at :17. GitHub's scheduler is best-effort: runs at the top of the hour are
-    # frequently delayed by hours or dropped under load. One daily run (the old setup)
-    # meant a single late/dropped run left results missing for a full day or more.
-    # The scraper is idempotent and only commits when data actually changes.
+    # Hourly at :17. GitHub's scheduler is best-effort; in practice it ran this only ~2x/day
+    # (8 of ~84 hourly runs, Dec 6-9). So cron is just the baseline: on game days the
+    # "schedule-next-poll" job below keeps the workflow running by dispatching itself.
     - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      force_poll_seconds:
+        description: 'Test only: force one follow-up poll after this many seconds'
+        required: false
+        default: ''
 
 permissions:
   contents: write
   pages: write
-
-concurrency:
-  group: update-stats
-  cancel-in-progress: false
+  actions: write
 
 jobs:
   update-stats:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: update-stats
+      cancel-in-progress: false
+    outputs:
+      poll_wait: ${{ steps.scrape.outputs.poll_wait || inputs.force_poll_seconds }}
 
     steps:
       - name: Checkout repository
@@ -70,8 +76,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build request not accepted (the push itself normally triggers a build)"
 
+      - name: Report next game-day poll
+        if: always()
+        run: echo "Next poll in ${{ steps.scrape.outputs.poll_wait || 'n/a (no game to watch)' }} seconds"
+
       - name: Fail if scraper errored or a past game is still missing results
         if: steps.scrape.outputs.exit_code != '0'
         run: |
           echo "::error::update_stats.py exited with ${{ steps.scrape.outputs.exit_code }} (1 = scrape error, 2 = a past game is still not Final). See the scraper step log."
           exit 1
+
+  # Game-day polling: does not rely on GitHub's cron. Waits until the next useful time
+  # (about when the game should be final, then every 15 min) and dispatches this workflow again.
+  # workflow_dispatch from GITHUB_TOKEN is documented to create a new run.
+  schedule-next-poll:
+    needs: update-stats
+    if: always() && needs.update-stats.outputs.poll_wait != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Wait, then dispatch the next poll
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAIT: ${{ needs.update-stats.outputs.poll_wait }}
+        run: |
+          echo "Sleeping ${WAIT}s before the next game-day poll"
+          sleep "${WAIT}"
+          # Only the newest run keeps the chain going, so overlapping chains collapse into one.
+          mine=$(gh run view "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --json createdAt --jq .createdAt)
+          newer=$(gh run list -R "$GITHUB_REPOSITORY" -w update-stats.yml -L 20 --json createdAt,status \
+            --jq "[.[] | select(.createdAt > \"${mine}\" and .status != \"completed\")] | length")
+          if [ "${newer}" != "0" ]; then
+            echo "A newer update run is queued or running; it will continue polling."
+            exit 0
+          fi
+          gh workflow run update-stats.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+          echo "Dispatched next poll"
